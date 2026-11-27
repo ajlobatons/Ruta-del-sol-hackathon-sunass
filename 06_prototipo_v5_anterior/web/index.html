@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta del Sol · prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--sol:#E8A317;--sol2:#FFF4D6;--ink:#1F2328;--mut:#667085;--line:#E6E8EB;--bg:#FAFAF7;
+--alta:#C0392B;--media:#D68910;--baja:#8A9099;--info:#2E86C1;--ok:#3E8E41;--real:#6C3FB5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1000}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;max-width:1100px;margin:auto}
+.logo{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#FFD45C 0 45%,var(--sol) 46% 60%,transparent 61%);flex:none}
+.top h1{font-size:18px;margin:0}.top small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+nav{display:flex;gap:6px;padding:0 12px 10px;max-width:1100px;margin:auto;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:7px 12px;border-radius:20px;border:1px solid var(--line);font-size:13.5px;font-weight:500;background:#fff}
+nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:12px 14px 60px}
+.banner{background:var(--sol2);border-left:5px solid var(--sol);padding:9px 12px;border-radius:8px;font-size:13px;margin-bottom:14px}
+.banner.real{background:#F1EBFA;border-color:var(--real)}
+h2{font-size:21px;margin:8px 0 12px}h3{font-size:16px;margin:18px 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(5,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;font-weight:700}.kpi span{font-size:12px;color:var(--mut)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.exp{cursor:pointer;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;transition:.15s}
+.exp:hover,.exp.sel{border-color:var(--sol);box-shadow:0 0 0 2px var(--sol2)}
+.score{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;background:conic-gradient(var(--c) calc(var(--p)*1%),#EEE 0)}
+.score i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal}
+.exp .t{font-weight:600;font-size:14.5px}.exp .s{font-size:12.5px;color:var(--mut)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600;color:#fff;margin-right:4px}
+.pill.Alta{background:var(--alta)}.pill.Media{background:var(--media)}.pill.Baja{background:var(--baja)}.pill.Info{background:var(--info)}.pill.Real{background:var(--real)}.pill.Sim{background:#111}
+.tagg{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:#F0F1F3;color:#444}
+details.w{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+details.w summary{cursor:pointer;font-weight:600;font-size:14px}
+.sl{display:grid;grid-template-columns:1fr 42px;gap:4px 10px;align-items:center;margin-top:8px;font-size:13px}
+.sl input{grid-column:1/3;width:100%;accent-color:var(--sol)}
+.simbar{background:#111;color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.simbar .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.simbar input[type=date]{font:inherit;padding:6px 8px;border-radius:8px;border:0}
+.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 11px;border-radius:9px;cursor:pointer}
+.btn.dark{background:#2A2F36;color:#fff;border-color:#2A2F36}.btn.pri{background:var(--sol);border-color:var(--sol);color:#1F1300;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.qs{display:grid;gap:8px}@media(min-width:760px){.qs{grid-template-columns:repeat(3,1fr)}}
+.q{background:#FCFBF7;border:1px solid #EFE8D6;border-radius:12px;padding:10px 12px}
+.q h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#8A6D1E}
+.mets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}@media(min-width:760px){.mets{grid-template-columns:repeat(4,1fr)}}
+.mets div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.mets b{display:block;font-size:19px}.mets span{font-size:12px;color:var(--mut)}.mets em{font-size:11.5px;color:var(--alta);font-style:normal}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 10px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:8px 10px;font:inherit;font-size:13.5px;color:var(--mut);border-bottom:2px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--ink);border-color:var(--sol);font-weight:600}
+.al{border-left:4px solid;padding:8px 10px;border-radius:6px;background:#fff;margin:6px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.al small{color:var(--mut);display:block;margin-top:3px;font-size:12px}
+.tl{position:relative;margin-left:8px;padding-left:18px;border-left:2px solid var(--line)}
+.hi{position:relative;margin-bottom:10px}
+.hi:before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--c)}
+.hi .d{font-size:13.5px;font-weight:500}.hi .m{font-size:12px;color:var(--mut)}
+.bar{height:6px;border-radius:3px;background:#EEE;margin-top:4px;position:relative;max-width:320px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c)}
+.bar u{position:absolute;top:-3px;width:2px;height:12px;background:#333}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#F1F1F1;position:relative}
+.stack i{display:block;height:100%}.stack u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#222}
+.leg{font-size:12px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:4px;vertical-align:-1px}
+.imp{display:grid;gap:8px}@media(min-width:760px){.imp{grid-template-columns:repeat(3,1fr)}}
+.imp .card{margin:0}.imp h5{margin:0 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.imp b{font-size:20px;display:block}.imp p{margin:4px 0 0;font-size:12.5px;color:#444}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+select,textarea,.inp{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);width:100%;background:#fff}
+select{margin-bottom:12px}textarea{min-height:150px;font-size:13.5px}
+.note{padding:10px 12px;border-radius:10px;font-size:14px;margin:6px 0}
+.note.w{background:#FFF1E0;border:1px solid #F5D3A6}.note.i{background:#EAF3FB;border:1px solid #C6DDF0}.note.ok{background:#EAF5EA;border:1px solid #C9E4C9}.note.dk{background:#F4F4F5;border:1px solid #DDD}
+.prog{height:8px;border-radius:4px;background:#EEE;overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--info)}
+.cols{display:grid;gap:10px}@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+ul{padding-left:18px;margin:4px 0}li{margin:3px 0;font-size:13.5px}
+.mut{color:var(--mut);font-size:12.5px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 10px}
+.diff{border:2px dashed var(--sol);border-radius:12px;padding:10px 12px;margin:10px 0;background:#FFFCF3}
+.diff li.add{color:var(--alta)}.diff li.del{color:var(--ok)}
+.fld{display:grid;grid-template-columns:1fr;gap:4px;margin:8px 0}
+.fld label{font-size:12px;color:var(--mut)}.fld small{font-size:11.5px;color:var(--mut)}
+mark{background:#FFE7A3;padding:0 2px;border-radius:3px}
+#map{height:420px;border-radius:14px;border:1px solid var(--line)}
+.doc{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3F0FA;color:#3D2470;padding:1px 6px;border-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chip{font-size:11.5px;padding:2px 8px;border-radius:10px;background:#F2F4F7;color:#344054;border:1px solid #E4E7EC}
+.chip.w{background:#FFF4E5;border-color:#F5C98B;color:#8A4B00}.chip.ok{background:#EAF6EA;border-color:#B9DEB9;color:#2C6B2F}
+.chip.sim{background:#111;color:#fff;border-color:#111}
+.filt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.filt button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 11px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.filt button.on{background:var(--sol);border-color:var(--sol);color:#1F2328;font-weight:600}
+.filt select{padding:5px 8px;border-radius:8px;border:1px solid var(--line);font-family:inherit;font-size:12.5px}
+.esc{font-size:11.5px;color:var(--mut);margin-top:3px}.esc b{color:var(--ink)}
+.exq{background:#F7F5FF;border:1px solid #DDD3F7;border-radius:12px;padding:10px 12px;margin:8px 0}
+.exq h4{margin:0 0 4px;font-size:13.5px;color:#3D2470}
+.crit{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:6px 0}
+.crit span:nth-child(2n){text-align:right;font-weight:600}
+.pl3{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}@media(min-width:760px){.pl3{grid-template-columns:repeat(3,1fr)}}
+.pl3 div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:12.5px}
+.pl3 b{display:block;font-size:14px}.pl3 i{font-style:normal;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.hola{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.sala{display:grid;gap:8px;margin-bottom:10px}@media(min-width:760px){.sala{grid-template-columns:repeat(3,1fr)}}
+.agent{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;transition:.25s}
+.agent .av{font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#F6F6F3;flex:none}
+.agent .st{font-size:12px;font-weight:600;color:var(--ac);margin-top:4px}
+.agent.on{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.agent.on .av{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.feed{background:#111;color:#EDEDED;border-radius:14px;padding:10px 12px;margin-bottom:6px;font-size:13px}
+.ln{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid #2a2a2a}.ln:last-child{border:0}.ln b{color:color-mix(in srgb,var(--ac) 55%,#fff)}
+.ln.nw{animation:fin .4s}@keyframes fin{from{opacity:0;transform:translateY(4px)}}
+.tarea{display:grid;grid-template-columns:34px 1fr;gap:10px;border-left:5px solid var(--ac);transition:.35s}
+.tarea.oc{opacity:.15}.tarea.hecha{background:#F6FBF6;opacity:.8}
+.tn{width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700}
+.agtag{color:#fff;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;margin-right:4px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.acts a.btn{text-decoration:none}
+.okm{margin-top:8px;font-size:13px;color:var(--ok);font-weight:600}
+a.lk{text-decoration:none;color:inherit;display:block}a.lk:hover{border-color:var(--sol)}
+.ofi{position:relative;background:linear-gradient(180deg,#FFF7E3,#F4EEE2);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.scn{position:absolute;left:50%;top:62%;transform-style:preserve-3d;background:repeating-conic-gradient(#EADFCB 0 25%,#F3EADB 0 50%) 0 0/40px 40px;box-shadow:0 0 0 6px #D8C9AE}
+.scn *{transform-style:preserve-3d}
+.wall{position:absolute;background:linear-gradient(#FFFDF6,#F6EBD6);border:1px solid #E5D6B9}
+.wb{left:0;top:0;width:100%;height:150px;transform-origin:top;transform:rotateX(90deg)}
+.wl{left:auto;right:0;top:0;width:150px;height:100%;transform-origin:right;transform:rotateY(90deg);background:linear-gradient(90deg,#F6EBD6,#FFFDF6)}
+.win{position:absolute;left:350px;top:24px;width:150px;height:80px;background:linear-gradient(#BFE3FF,#EAF6FF);border:5px solid #fff;border-radius:6px;box-shadow:0 0 0 1px #E0D2B5}
+.sun{position:absolute;right:16px;top:12px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#FFD45C 0 55%,#E8A317 56%)}
+.sign{position:absolute;left:170px;top:40px;font-size:13px;font-weight:700;color:#7A5A1A;background:#FFF1C9;padding:4px 8px;border-radius:6px;width:150px}
+.clk{position:absolute;left:530px;top:20px;font-size:34px}.shelf{position:absolute;left:590px;top:55px;font-size:22px;border-bottom:5px solid #B98A5E}
+.wi{position:absolute;inset:0;transform:scaleY(-1)}
+.board{position:absolute;left:30px;top:120px;width:90px;background:#3E8E41;color:#fff;font-size:12px;font-weight:700;padding:8px;border:5px solid #B98A5E;border-radius:4px;transform:rotate(90deg) scaleY(-1)}.board span{font-weight:400;font-size:11px}
+.door{position:absolute;left:40px;top:62px;width:110px;font-size:60px;text-align:center;line-height:1}.door b{display:block;font-size:12px;color:#7A5A1A;background:#FFF1C9;border-radius:6px;padding:2px}
+.bx{position:absolute}.bx i{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.bx i.fr{top:auto;bottom:0;transform-origin:bottom}.bx i.rt{left:auto;right:0;transform-origin:right}
+.scr{position:absolute;width:24px;height:22px;background:#1A1D22;border:2px solid #2B2F36;border-radius:2px;transform-origin:top}
+.scr.on{background:var(--ac);box-shadow:0 0 14px var(--ac);animation:blink .5s infinite alternate}
+@keyframes blink{to{filter:brightness(1.4)}}
+.ring{position:absolute;width:96px;height:56px;border-radius:50%;opacity:0;transition:.3s;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 55%,transparent),transparent)}
+.ring.on{opacity:1}
+.bb{position:absolute;transform-origin:50% 100%;text-align:center;pointer-events:none}
+.ag{width:60px}.who{font-size:40px;line-height:1;filter:drop-shadow(0 4px 2px rgba(0,0,0,.18))}
+.ag.on .who{animation:bob .5s infinite alternate}@keyframes bob{to{transform:translateY(-7px)}}
+.tag{color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:1px 6px;white-space:nowrap;display:inline-block;margin-top:2px}
+.bub{position:absolute;bottom:100%;left:50%;width:190px;margin-left:-95px;margin-bottom:4px;background:#fff;border:1px solid #DDD;border-radius:10px;padding:6px 8px;font-size:11.5px;line-height:1.3;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.15);opacity:0;transform:scale(.7);transition:.25s}
+.bub.show{opacity:1;transform:none}
+.bub:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.tk{transition:left 1s ease,top 1s ease;width:20px}.tok{font-size:30px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));animation:bob .6s infinite alternate}
+.pila{font-size:20px}.plant{font-size:34px}
+.ofhint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#7A5A1A;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:8px}
+.zwrap{display:grid;gap:12px}@media(min-width:860px){.zwrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.zgrid{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(54px,auto);gap:5px;max-width:520px}
+.zt{border:0;border-radius:10px;padding:6px;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:.15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.zt b{font-size:12px;line-height:1.15}.zt span{font-size:10.5px;opacity:.9}
+.zt:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.zt.sel{outline:3px solid #1F2328;outline-offset:1px}.zt:disabled{cursor:default}
+.zt.pul{animation:zp 1.6s infinite}@keyframes zp{50%{box-shadow:0 0 0 5px rgba(192,57,43,.25)}}
+.zdet h4.zh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}
+a.zx{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin:5px 0;font-size:13px}a.zx:hover{border-color:var(--sol)}
+.gb{margin:6px 0}.gl{display:flex;justify-content:space-between;font-size:12.5px}.zl{font-size:13px;margin:5px 0}
+.pemap{width:100%;max-width:470px;display:block;margin:auto}
+.pemap .dp{stroke:#fff;stroke-width:1.2;cursor:pointer;transition:fill .3s,filter .15s}
+.pemap .dp:hover:not(.off){filter:brightness(.9)}.pemap .dp.off{cursor:default}
+.pemap .dp.sel{stroke:#1F2328;stroke-width:3;paint-order:stroke}
+.pemap .dp.pul{animation:dpul 1.6s infinite}@keyframes dpul{50%{filter:brightness(1.18) drop-shadow(0 0 6px rgba(192,57,43,.7))}}
+.pemap .dl{font-size:10px;font-weight:600;fill:#1F2328;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.8);stroke-width:2.5px}
+.pemap .dl.off{fill:#9A968C;font-weight:400}
+.pemap .lc{stroke:#fff;stroke-width:1;fill-opacity:.85}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div class="logo"></div><h1>Ruta del Sol<small>GPS de expedientes · Desafío 3 Sunass</small></h1></div>
+<nav id="nav">
+<a href="#midia" data-v="midia">☀️ Mi día</a>
+<a href="#sunass" data-v="sunass">📋 Tablero</a>
+<a href="#equipo" data-v="equipo">👥 Equipo</a>
+<a href="#reales" data-v="reales">📂 Casos reales</a>
+<a href="#lector" data-v="lector">🔎 Lector de oficios</a>
+<a href="#mapa" data-v="mapa">🗺️ Mapa</a>
+<a href="#eps" data-v="eps">🏢 Vista EPS</a>
+<a href="#publica" data-v="publica">🌎 Pública</a>
+<a href="#metodo" data-v="metodo">📋 Método</a>
+</nav>
+</header>
+<main>
+<div id="banner"></div>
+<div id="app"><p class="mut">Cargando datos…</p></div>
+</main>
+<footer>Ruta del Sol · prototipo · motor de reglas en Python (pandas) y JavaScript · datos simulados del Desafío 3, tres casos reales públicos y datos departamentales del INEI (Brechas de Género 2025)</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ======================================================= utilidades
+let D, FER;
+const $ = s => document.querySelector(s);
+const W = {urgencia:40,monto:25,poblacion:20,meta:15,igualdad:15,ciudadana:10};
+const ST = {corte:'2026-09-30', sel:null, tab:'alertas', verCerrados:false, wOpen:false, epsSel:'EPS08', sims:{}, diff:null, links:[], mapOnly:false, real:'tacna', fProc:'todos', fEps:'todas'};
+const C = {Alta:'var(--alta)',Media:'var(--media)',Baja:'var(--baja)',Info:'var(--info)'};
+const ESTC = {'Completado':'var(--ok)','Completado con demora':'var(--media)','En curso':'var(--sol)','En curso · excede plazo referencial':'var(--alta)','En curso · plazo suspendido':'var(--info)'};
+const RESP = {EP:'EPS',DRE:'Dirección de Regulación Económica',SRT:'Subdirección de Regulación Tarifaria','Equipo SRT':'Equipo SRT',GG:'Gerencia General',CD:'Consejo Directivo',OAJ:'Asesoría Jurídica'};
+const soles = v => v==null||isNaN(v) ? '—' : 'S/ ' + Math.round(v).toLocaleString('es-PE');
+const num = v => v==null||isNaN(v) ? '—' : Math.round(v).toLocaleString('es-PE');
+const f = s => { if(!s) return '—'; const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pd = s => new Date(s+'T12:00:00Z');
+const iso = d => d.toISOString().slice(0,10);
+const addDays = (s,n) => { const d=pd(s); d.setUTCDate(d.getUTCDate()+n); return iso(d); };
+const diffDays = (a,b) => Math.round((pd(b)-pd(a))/864e5);
+const isBiz = s => { const w=pd(s).getUTCDay(); return w!==0 && w!==6 && !FER.has(s); };
+function dh(a,b){ if(!a||!b||b<=a) return 0; let n=0, d=a; while(d<b){ if(isBiz(d)) n++; d=addDays(d,1);} return n; }
+function addDH(s,n){ let d=s, k=0; while(k<n){ d=addDays(d,1); if(isBiz(d)) k++; } return d; }
+const logn = arr => { const v=arr.map(x=>Math.log10((x||0)+1)); const mn=Math.min(...v), mx=Math.max(...v); return v.map(x=> mx>mn ? (x-mn)/(mx-mn) : 0); };
+const reqEvid = h => h.req;
+
+
+// ======================================================= datos nuevos
+// INEI, Perú: Brechas de Género 2025. Valores departamentales (%):
+// [analfabetismo mujeres 15+ (ENAHO 2024, p.77), mujeres sin ingresos propios (ENAHO 2024, p.105),
+//  mujeres productoras agropecuarias (ENA 2024, p.113), índice de dependencia demográfica 2024 (p.166)]
+const GEN = {AMAZONAS:[8.6,29.0,27.7,58.3],ANCASH:[11.5,31.7,32.2,54.8],APURIMAC:[16.0,32.0,31.1,55.7],AREQUIPA:[5.4,25.0,35.4,49.0],
+ AYACUCHO:[13.9,29.3,36.2,56.5],CAJAMARCA:[15.4,32.4,32.8,54.2],CUSCO:[14.5,28.1,33.9,52.1],HUANCAVELICA:[16.9,36.0,31.1,60.7],
+ HUANUCO:[18.2,31.9,26.6,54.9],LAMBAYEQUE:[5.8,27.1,27.4,54.9],LORETO:[6.0,33.8,16.3,65.1],'MADRE DE DIOS':[3.8,23.1,34.0,44.8],
+ MOQUEGUA:[5.0,21.4,35.2,46.1],PASCO:[6.5,30.4,18.7,50.7],PIURA:[7.8,24.5,21.2,51.2],PUNO:[11.9,23.0,42.6,52.8],
+ 'SAN MARTIN':[7.3,27.6,21.9,55.0],TACNA:[5.7,24.0,51.0,41.9],TUMBES:[4.2,28.4,18.6,49.2],UCAYALI:[6.3,22.0,25.3,59.3]};
+const GEN_NAC = [6.9,27.2,31.5,50.9];
+const GEN_CRIT = [
+ {k:'Analfabetismo femenino', por:'pide lenguaje sencillo y la lengua originaria en la vista pública', src:'ENAHO 2024 · INEI Brechas de Género 2025, p. 77'},
+ {k:'Mujeres sin ingresos propios', por:'menos recursos para cubrir agua de cisterna o cuidado pagado', src:'ENAHO 2024 · INEI Brechas de Género 2025, p. 105'},
+ {k:'Mujeres productoras agropecuarias', por:'la agricultura familiar depende del agua', src:'ENA 2024 · INEI Brechas de Género 2025, p. 113'},
+ {k:'Dependencia demográfica (niños y mayores)', por:'más trabajo de cuidado cuando falta el servicio', src:'INEI Brechas de Género 2025, p. 166'}];
+const DEPN = {AMAZONAS:'Amazonas',ANCASH:'Áncash',APURIMAC:'Apurímac',AREQUIPA:'Arequipa',AYACUCHO:'Ayacucho',CAJAMARCA:'Cajamarca',CUSCO:'Cusco',HUANCAVELICA:'Huancavelica',HUANUCO:'Huánuco',LAMBAYEQUE:'Lambayeque',LORETO:'Loreto','MADRE DE DIOS':'Madre de Dios',MOQUEGUA:'Moquegua',PASCO:'Pasco',PIURA:'Piura',PUNO:'Puno','SAN MARTIN':'San Martín',TACNA:'Tacna',TUMBES:'Tumbes',UCAYALI:'Ucayali'};
+const XT = {"sede":{"EPS01":"SAN MARTIN","EPS02":"HUANUCO","EPS03":"AREQUIPA","EPS04":"PUNO","EPS05":"MADRE DE DIOS","EPS06":"LORETO","EPS07":"HUANCAVELICA","EPS08":"ANCASH","EPS09":"LAMBAYEQUE","EPS10":"TUMBES","EPS11":"AMAZONAS","EPS12":"APURIMAC","EPS13":"CAJAMARCA","EPS14":"AYACUCHO","EPS15":"PIURA","EPS16":"TACNA","EPS17":"PASCO","EPS18":"MOQUEGUA","EPS19":"CUSCO","EPS20":"UCAYALI"},"ldep":{"EPS01|Juanjuí":"SAN MARTIN","EPS02|Tingo María":"HUANUCO","EPS03|Arequipa":"AREQUIPA","EPS03|La Libertad":"AREQUIPA","EPS03|Paucarpata":"AREQUIPA","EPS03|Cayma":"AREQUIPA","EPS04|Puno":"PUNO","EPS05|Iñapari":"MADRE DE DIOS","EPS06|Iquitos":"LORETO","EPS06|San Juan":"LORETO","EPS06|Punchana":"LORETO","EPS06|Yurimaguas":"LORETO","EPS06|Belén":"LORETO","EPS06|Nauta":"LORETO","EPS06|Requena":"LORETO","EPS06|Contamana":"LORETO","EPS07|Huancavelica":"HUANCAVELICA","EPS07|Lircay":"HUANCAVELICA","EPS07|Pampas":"HUANCAVELICA","EPS07|Acobamba":"HUANCAVELICA","EPS08|Casma":"ANCASH","EPS09|Chiclayo":"LAMBAYEQUE","EPS09|San Carlos":"LAMBAYEQUE","EPS10|Tumbes":"TUMBES","EPS10|Zarumilla":"TUMBES","EPS10|Zorritos":"TUMBES","EPS11|Chachapoyas":"AMAZONAS","EPS11|Bagua Grande":"AMAZONAS","EPS12|Abancay":"APURIMAC","EPS12|Andahuaylas":"APURIMAC","EPS12|Tambobamba":"APURIMAC","EPS12|Chincheros":"APURIMAC","EPS13|Bambamarca":"CAJAMARCA","EPS14|San Miguel":"AYACUCHO","EPS14|Coracora":"AYACUCHO","EPS15|Piura":"PIURA","EPS15|Sullana":"PIURA","EPS16|Tacna":"TACNA","EPS17|Oxapampa":"PASCO","EPS17|Yanahuanca":"PASCO","EPS18|Moquegua":"MOQUEGUA","EPS18|Ilo":"MOQUEGUA","EPS19|Cusco":"CUSCO","EPS19|Santiago":"CUSCO","EPS19|San Sebastián":"CUSCO","EPS19|Wanchaq":"CUSCO","EPS19|Sicuani":"CUSCO","EPS19|San Jerónimo":"CUSCO","EPS19|Echarate":"CUSCO","EPS19|Quillabamba":"CUSCO","EPS19|Yauri":"CUSCO","EPS19|Pichari":"CUSCO","EPS20|Pucallpa":"UCAYALI"},"pim":{"CPI-2023-0001":[["EPS04-P004","Mejoramiento de la planta de tratamiento de agua potable de Puno","Puno",2023,447750.0,0.0,25476],["EPS04-P004","Mejoramiento de la planta de tratamiento de agua potable de Puno","Puno",2024,348250.0,330596.51,25476],["EPS04-P004","Mejoramiento de la planta de tratamiento de agua potable de Puno","Puno",2025,0.0,330596.51,25476],["EPS04-P004","Mejoramiento de la planta de tratamiento de agua potable de Puno","Puno",2026,0.0,330596.51,25476]],"CPI-2024-0001":[["EPS14-P014","Sectorización y macromedición del sistema de agua potable de San Miguel","San Miguel",2024,212400.0,0.0,1605],["EPS14-P014","Sectorización y macromedición del sistema de agua potable de San Miguel","San Miguel",2025,0.0,92737.48,1605],["EPS14-P014","Sectorización y macromedición del sistema de agua potable de San Miguel","San Miguel",2026,0.0,92737.48,1605],["EPS14-P014","Sectorización y macromedición del sistema de agua potable de San Miguel","San Miguel",2027,0.0,92737.48,1605]],"CPI-2024-0002":[["EPS06-P007","Mejoramiento de la planta de tratamiento de aguas residuales de Belén","Belén",2024,1195250.0,0.0,71421],["EPS06-P007","Mejoramiento de la planta de tratamiento de aguas residuales de Belén","Belén",2025,853750.0,1141936.81,71421],["EPS06-P007","Mejoramiento de la planta de tratamiento de aguas residuales de Belén","Belén",2026,0.0,1141936.81,71421]],"CPI-2025-0001":[["EPS09-P019","Ampliación del sistema de alcantarillado en zonas periurbanas de Chiclayo","Chiclayo",2025,1515600.0,0.0,66407],["EPS09-P019","Ampliación del sistema de alcantarillado en zonas periurbanas de Chiclayo","Chiclayo",2026,0.0,1926521.78,66407]],"CPI-2025-0002":[["EPS15-P032","Construcción de reservorio apoyado y línea de aducción en Piura","Piura",2025,5069000.0,0.0,19185],["EPS15-P032","Construcción de reservorio apoyado y línea de aducción en Piura","Piura",2026,0.0,2042586.92,19185],["EPS15-P032","Construcción de reservorio apoyado y línea de aducción en Piura","Piura",2027,0.0,2042586.92,19185],["EPS15-P032","Construcción de reservorio apoyado y línea de aducción en Piura","Piura",2028,0.0,2042586.92,19185]]},"prow":{"CPI-2026-0004":[["EPS02-P014","Instalación y renovación de medidores de agua potable en Tingo María","Tingo María",2026,55600.0,55600.0,5016],["EPS02-P014","Instalación y renovación de medidores de agua potable en Tingo María","Tingo María",2027,83400.0,83400.0,5016]],"CPI-2026-0003":[["EPS08-P014","Reforzamiento de la línea de conducción ante huaicos en Casma","Casma",2029,271000.0,271000.0,1732]],"CPI-2026-0002":[["EPS10-P026","Reforzamiento de la línea de conducción ante huaicos en Zarumilla","Zarumilla",2026,239000.0,239000.0,3311]],"CPI-2026-0001":[["EPS13-P010","Renovación de colectores de alcantarillado en Bambamarca","Bambamarca",2028,302000.0,302000.0,7580]]}};
+// Asignación de analistas: SIMULADA (la bitácora DS10 no se entregó con la muestra). Nombres ficticios.
+const ANALISTAS = ['Analista A · R. Mendoza','Analista B · C. Torres','Analista C · J. Paredes','Analista D · L. Vílchez'];
+const AREAS = {EP:'EPS','EP e interesados':'EPS e interesados',DRE:'Dirección (DRE)',SRT:'Subdirección (SRT)','Equipo SRT':'Equipo de analistas (SRT)',GG:'Gerencia General',CD:'Consejo Directivo',OAJ:'Asesoría Jurídica',DU:'Dirección de Usuarios',INEI:'INEI'};
+const RXFIRMA = /firma|visado|memo_gg|resolucion_inicio|pronunciamiento/;
+function genScore(dep){
+  const v = GEN[dep]; if(!v) return null;
+  const pts = v.map((x,i)=> x >= GEN_NAC[i]*1.2 ? 2 : x >= GEN_NAC[i] ? 1 : 0);
+  return {dep, v, pts, total: pts.reduce((a,b)=>a+b,0)};
+}
+function escalar(n){ return {Alta:'Dirección (DRE)', Media:'Subdirección (SRT)', Baja:'Analista a cargo', Info:'Analista a cargo'}[n]; }
+function quien(x){
+  const out = [];
+  out.push({t:'👤 '+x.analista, c:'sim', tt:'Asignación simulada'});
+  const fx = x.hx.filter(h=>RXFIRMA.test(h.hito));
+  const fc = fx.find(h=>h.en_curso), fd = fx.filter(h=>!h.en_curso).pop();
+  if(fc) out.push({t:'✍️ En firma: '+(AREAS[fc.responsable]||fc.responsable)+' · '+fc.dh+' DH', c:'w'});
+  else if(fd) out.push({t:'✍️ Última firma: '+(AREAS[fd.responsable]||fd.responsable)+' ('+f(fd.fin)+')', c:'ok'});
+  else out.push({t:'✍️ Aún no llega a firma', c:''});
+  const ep = x.hx.filter(h=>/^EP/.test(h.responsable) && h.hito!=='solicitud');
+  const ec = ep.find(h=>h.en_curso), ed = ep.filter(h=>!h.en_curso).pop();
+  if(ec) out.push({t:'⏳ Esperando a la EPS desde '+f(ec.fecha_inicio)+' · '+ec.dh+(ec.plazo_referencial_dh?' de '+ec.plazo_referencial_dh:'')+' DH', c:'w'});
+  else if(ed) out.push({t:'📥 La EPS respondió el '+f(ed.fin), c:'ok'});
+  else out.push({t:'📥 Sin requerimientos a la EPS', c:''});
+  return out;
+}
+const chipsHTML = x => `<div class="chips">${quien(x).map(c=>`<span class="chip ${c.c}" ${c.tt?`title="${c.tt}"`:''}>${esc(c.t)}</span>`).join('')}</div>`;
+
+// ======================================================= motor de reglas (JS)
+function hitosDe(id){
+  const base = D.hitos.filter(h=>h.id_expediente===id).map(h=>({...h}));
+  const sim = ST.sims[id] || [];
+  for(const s of sim){
+    if(s.cerrarActual) base.forEach(h=>{ if(h.fecha_inicio<=s.fecha && (!h.fecha_fin || h.fecha_fin>s.fecha)) { h.fecha_fin = s.fecha; h._simcl = true; } });
+    if(s.hito) base.push({...s.hito, id_expediente:id, nro_hito: base.length+1, _sim:true});
+  }
+  return base;
+}
+// Estimación validada (pestaña 🧪 Pruebas): fecha límite + retraso típico de los casos cerrados
+// parecidos, según haya o no pedido de información a la EPS. Error medio 7,4 días frente a 8,3 del plazo solo.
+const _PR = {};
+function perfilReq(id, corte){
+  const q = tieneReq(id), k = corte+'|'+q+'|'+Object.keys(ST.sims).length;
+  if(!_PR[k]){ const cl = D.exps.filter(e=>e.fecha_conclusion && e.fecha_limite && e.fecha_conclusion<=corte && e.estado!=='en_tramite' && e.estado!=='archivado' && tieneReq(e.id_expediente)===q);
+    const lags = cl.map(e=>diffDays(e.fecha_limite, e.fecha_conclusion)).sort((a,b)=>a-b), m=Math.floor(lags.length/2);
+    _PR[k] = {q, n:cl.length, tarde:cl.filter(e=>e.fecha_conclusion>e.fecha_limite).length, lag: lags.length ? Math.round(lags.length%2?lags[m]:(lags[m-1]+lags[m])/2) : 0}; }
+  return _PR[k];
+}
+function evalExp(e, corte){
+  if(e.fecha_inicio > corte) return null;
+  const all = hitosDe(e.id_expediente).filter(h=>h.fecha_inicio && h.fecha_inicio<=corte);
+  const hx = all.map(h=>{
+    const fin = (h.fecha_fin && h.fecha_fin<=corte) ? h.fecha_fin : null;
+    const enc = !fin;
+    const d = dh(h.fecha_inicio, fin||corte);
+    const exc = h.plazo_referencial_dh!=null && d > h.plazo_referencial_dh;
+    const doc = fin ? h.documento : null;
+    const est = enc ? (!h.cuenta_plazo ? 'En curso · plazo suspendido' : exc ? 'En curso · excede plazo referencial' : 'En curso') : (exc ? 'Completado con demora' : 'Completado');
+    return {...h, fin, en_curso:enc, dh:d, excede:exc, doc, falta: reqEvid(h) && !doc && !enc && !h._simcl, estado_hito:est};
+  });
+  const cerrado = e.fecha_conclusion && e.fecha_conclusion <= corte && !(ST.sims[e.id_expediente]||[]).length;
+  const abierto = !cerrado;
+  let limite = e.fecha_limite;
+  for(const s of (ST.sims[e.id_expediente]||[])) if(s.extiende && s.fecha<=corte) limite = addDH(limite, s.extiende);
+  const cur = hx.filter(h=>h.en_curso).pop() || null;
+  const x = {...e, hx, abierto, cerrado, limite, cur,
+    dias: diffDays(corte, limite),
+    responsable: cur ? cur.responsable : null,
+    responsable_nombre: cur ? cur.responsable_nombre : '—',
+    fecha_estimada: addDays(limite, perfilReq(e.id_expediente, corte).lag),
+    fuera_plazo: cerrado && e.fecha_conclusion > e.fecha_limite};
+  x.analista = e.analista; x.gen = e.gen; x.dep = e.dep;
+  x.alertas = abierto ? alertas(x, corte) : [];
+  x.alerta_max = ['Alta','Media','Baja','Info'].find(n=>x.alertas.some(a=>a.nivel===n)) || null;
+  return x;
+}
+function alertas(x, corte){
+  const A = [], lim = f(x.limite);
+  if(x.dias < 0) A.push({nivel:'Alta', regla:'R1 · Plazo vencido', detalle:`La fecha límite (${lim}) se superó hace ${-x.dias} días calendario.`, fuente:`DS02.fecha_limite · plazo máximo ${x.plazo_maximo_dh} DH + ${x.dias_suspension_dh} DH de suspensión`, tipo:'Normativo (según muestra)'});
+  else if(x.dias <= 20) A.push({nivel:'Media', regla:'R2 · Por vencer', detalle:`Quedan ${x.dias} días calendario para la fecha límite (${lim}).`, fuente:'DS02.fecha_limite · umbral de alerta 20 días', tipo:'Normativo (según muestra)'});
+  const pr = perfilReq(x.id_expediente, corte);
+  if(x.dias >= 0 && (x.fecha_estimada > x.limite || (pr.n>=5 && pr.tarde/pr.n>=0.4))) A.push({nivel:'Media', regla:'R3 · Riesgo de vencimiento', detalle: x.fecha_estimada > x.limite ? `Con el retraso típico de casos parecidos, la decisión llegaría el ${f(x.fecha_estimada)}, después de la fecha límite.` : `${pr.q?'Tiene':'No tiene'} pedido de información a la EPS: ${pr.tarde} de ${pr.n} casos cerrados parecidos terminaron tarde (${Math.round(pr.tarde/pr.n*100)} %).`, fuente:'Casos cerrados de la muestra con y sin pedido de información a la EPS (validado en 🧪 Pruebas)', tipo:'Estimación'});
+  if(x.cur && x.cur.plazo_referencial_dh!=null && x.cur.dh > x.cur.plazo_referencial_dh) A.push({nivel:'Media', regla:'R4 · Hito demorado', detalle:`«${x.cur.descripcion}» lleva ${x.cur.dh} DH; el flujograma sugiere ${x.cur.plazo_referencial_dh} DH.`, fuente:'DS02 hitos.plazo_referencial_dh (flujograma Sunass)', tipo:'Interno referencial'});
+  if(x.cur && !x.cur.cuenta_plazo) A.push({nivel:'Info', regla:'R5 · Plazo suspendido', detalle:`El plazo de la Sunass está suspendido mientras la EPS atiende: «${x.cur.descripcion}».`, fuente:'Hito con cuenta_plazo = False', tipo:'Individualizado (oficio)'});
+  const hist = HIST[x.tipo_procedimiento];
+  if(hist && hist.n>=3 && hist.fuera/hist.n>=0.3) A.push({nivel: x.dias<=30 ? 'Media' : 'Baja', regla:'R7 · Perfil de riesgo histórico', detalle:`${hist.fuera} de ${hist.n} expedientes de este tipo cerraron fuera de plazo (${Math.round(hist.fuera/hist.n*100)} %). Conviene escalarlo antes de que entre en la zona de 20 días.`, fuente:'DS02 · expedientes concluidos del mismo procedimiento', tipo:'Estimación'});
+  const fl = x.hx.filter(h=>h.falta);
+  if(fl.length) A.push({nivel:'Baja', regla:'R6 · Evidencia faltante', detalle:`${fl.length} hito(s) concluidos sin documento fuente: ${fl.map(h=>h.hito).join(', ')}.`, fuente:'DS02 hitos.documento vacío', tipo:'—'});
+  return A;
+}
+let HIST = {};
+function estado(corte){
+  HIST = {};
+  D.exps.forEach(e=>{ if(e.fecha_conclusion && e.fecha_conclusion<=corte && e.fecha_limite){ const h=HIST[e.tipo_procedimiento]=HIST[e.tipo_procedimiento]||{n:0,fuera:0}; h.n++; if(e.fecha_conclusion>e.fecha_limite) h.fuera++; } });
+  const xs = D.exps.map(e=>evalExp(e,corte)).filter(Boolean);
+  const ab = xs.filter(x=>x.abierto);
+  const nm = logn(ab.map(x=>x.monto_solicitado)), np = logn(ab.map(x=>x.poblacion));
+  ab.forEach((x,i)=>{ x.c_urgencia = x.dias<=0 ? 1 : Math.max(0, Math.min(1, 1 - x.dias/60)); x.c_monto = nm[i]; x.c_poblacion = np[i]; x.c_meta = x.meta_condiciona||0; const sg = (window.RSX && RSX.senalEPS) ? RSX.senalEPS(x.cod_eps) : null; x.senal = sg; x.c_ciudad = sg ? sg.ratio : 0;
+    const inei = x.gen ? x.gen.total/8 : 0; x.c_igualdad = sg && sg.n>=5 ? (inei + sg.share)/2 : inei; x.p = puntaje(x); });
+  ab.sort((a,b)=>b.p-a.p).forEach((x,i)=>{ x.rank=i+1; x.nab=ab.length; });
+  return xs;
+}
+function puntaje(x){ const t = W.urgencia+W.monto+W.poblacion+W.meta+W.igualdad+W.ciudadana || 1; return (W.urgencia*x.c_urgencia + W.monto*x.c_monto + W.poblacion*x.c_poblacion + W.meta*x.c_meta + W.igualdad*x.c_igualdad + W.ciudadana*(x.c_ciudad||0))/t*100; }
+const scoreColor = p => p>=70?'var(--alta)':p>=45?'var(--media)':'var(--baja)';
+const snap = x => ({resp:x.responsable_nombre, actual:x.cur?x.cur.descripcion:'—', al:x.alertas.map(a=>a.regla), limite:x.limite, abierto:x.abierto});
+
+// ======================================================= simulador
+function simular(id, accion){
+  const before = snap(estado(ST.corte).find(x=>x.id_expediente===id));
+  const s = ST.sims[id] = ST.sims[id] || [];
+  const c = ST.corte;
+  if(accion==='pedir'){
+    s.push({fecha:c, cerrarActual:true});
+    s.push({fecha:c, hito:{hito:'oficio_informacion', descripcion:'SRT emite oficio de requerimiento de información (simulado)', responsable:'SRT', responsable_nombre:RESP.SRT, fecha_inicio:c, fecha_fin:c, cuenta_plazo:true, documento:'OF-SIM-'+String(s.length+1).padStart(3,'0'), req:true, etapa:'simulado', plazo_etapa_dh:null, plazo_referencial_dh:null, _k:'sim'+s.length}});
+    s.push({fecha:c, hito:{hito:'informacion_ep', descripcion:'EPS remite la información requerida, hasta 10 DH (simulado)', responsable:'EP', responsable_nombre:'EPS', fecha_inicio:c, fecha_fin:null, cuenta_plazo:false, documento:null, req:true, etapa:'simulado', plazo_etapa_dh:null, plazo_referencial_dh:10, _k:'simep'+s.length}});
+  } else if(accion==='responde'){
+    const ep = [...s].reverse().find(z=>z.hito && z.hito.hito==='informacion_ep' && !z.hito.fecha_fin);
+    if(!ep) return;
+    ep.hito.fecha_fin = c; ep.hito.documento = 'OF-EPS-SIM';
+    s.push({fecha:c, extiende: dh(ep.hito.fecha_inicio, c)});
+    s.push({fecha:c, cerrarActual:true});
+    s.push({fecha:c, hito:{hito:'evaluacion', descripcion:'Equipo SRT evalúa la información recibida (simulado)', responsable:'Equipo SRT', responsable_nombre:'Equipo SRT', fecha_inicio:c, fecha_fin:null, cuenta_plazo:true, documento:null, req:false, etapa:'simulado', plazo_etapa_dh:null, plazo_referencial_dh:null}});
+  }
+  const after = snap(estado(ST.corte).find(x=>x.id_expediente===id));
+  ST.diff = {id, accion, before, after};
+  render();
+}
+function hayPedidoAbierto(id){ return (ST.sims[id]||[]).some(z=>z.hito && z.hito.hito==='informacion_ep' && !z.hito.fecha_fin); }
+
+// ======================================================= vista especialista
+function simBar(){
+  return `<div class="simbar"><div class="row"><b style="font-size:13px">🕹️ Simulador · fecha de corte</b>
+  <input type="date" id="corte" value="${ST.corte}" min="2022-01-01" max="2027-06-30">
+  <button class="btn dark" data-d="-7">−7 días</button><button class="btn dark" data-d="7">+7 días</button><button class="btn dark" data-d="30">+30 días</button>
+  <button class="btn dark" id="reset">Restablecer</button></div>
+  <div style="font-size:12px;color:#ccc;margin-top:6px">Mueve la fecha y las alertas se recalculan con las mismas reglas. ${Object.keys(ST.sims).length?'<b style="color:#FFD45C">Hay acciones simuladas activas.</b>':''} Corte de la muestra: 30/09/2026.</div></div>`;
+}
+function bindSimBar(){
+  $('#corte').onchange = ev => { if(ev.target.value){ ST.corte = ev.target.value; ST.diff=null; render(); } };
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ ST.corte = addDays(ST.corte, +b.dataset.d); ST.diff=null; render(); });
+  $('#reset').onclick = () => { ST.corte='2026-09-30'; ST.sims={}; ST.diff=null; render(); };
+}
+const PROCS = [['todos','Todos'],['uso_excepcional_fondo','Uso excepcional del FI'],['revision_periodica','Revisión periódica'],['cambio_programa_inversiones','Cambio del PI']];
+function filtros(xs, conEps){
+  const eps = [...new Set(xs.map(x=>x.cod_eps))].sort();
+  return `<div class="filt"><b style="font-size:12.5px">Proceso:</b>${PROCS.map(([k,l])=>`<button data-fp="${k}" class="${ST.fProc===k?'on':''}">${l}</button>`).join('')}
+  ${conEps?`<b style="font-size:12.5px;margin-left:6px">Empresa:</b><select id="fe"><option value="todas">Todas</option>${eps.map(c=>`<option value="${c}" ${ST.fEps===c?'selected':''}>${esc(xs.find(x=>x.cod_eps===c).nombre_eps)}</option>`).join('')}</select>`:''}</div>`;
+}
+function bindFiltros(){
+  document.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{ ST.fProc=b.dataset.fp; render(); });
+  const fe=$('#fe'); if(fe) fe.onchange=ev=>{ ST.fEps=ev.target.value; render(); };
+}
+const pasaFiltro = x => (ST.fProc==='todos' || x.tipo_procedimiento===ST.fProc) && (ST.fEps==='todas' || x.cod_eps===ST.fEps);
+function vSunass(){
+  const xsAll = estado(ST.corte);
+  const xs = xsAll.filter(pasaFiltro);
+  if(!xs.length){ $('#app').innerHTML = simBar() + filtros(xsAll,true) + '<div class="note dk">No hay expedientes con estos filtros en esta fecha. Cambia el proceso, la empresa o la fecha.</div>'; bindSimBar(); bindFiltros(); return; }
+  const ab = xs.filter(x=>x.abierto).sort((a,b)=>b.p-a.p);
+  const concl = xs.filter(x=>x.cerrado);
+  if(!ST.sel || !xs.find(x=>x.id_expediente===ST.sel)) ST.sel = ab[0] ? ab[0].id_expediente : xs[0].id_expediente;
+  const hall = xs.flatMap(x=>x.hx);
+  $('#app').innerHTML = simBar() + `<h2>Bandeja de la especialista</h2>${filtros(xsAll,true)}
+  <div class="kpis">
+  <div class="kpi"><b>${ab.length}</b><span>en trámite al ${f(ST.corte)}</span></div>
+  <div class="kpi"><b style="color:var(--alta)">${ab.filter(x=>x.dias<0).length}</b><span>vencidos</span></div>
+  <div class="kpi"><b style="color:var(--media)">${ab.filter(x=>x.dias>=0&&x.dias<=20).length}</b><span>por vencer (≤20 días)</span></div>
+  <div class="kpi"><b>${concl.filter(x=>x.fuera_plazo).length} de ${concl.length}</b><span>cerrados fuera de plazo</span></div>
+  <div class="kpi"><b>${hall.length?Math.round(hall.filter(h=>h.doc).length/hall.length*100):0} %</b><span>hitos con documento</span></div>
+  </div>
+  <details class="w" ${ST.wOpen?'open':''}><summary>⚖️ Pesos del puntaje de prioridad</summary>
+  ${[['urgencia','Días para vencer'],['monto','Monto en juego'],['poblacion','Población (escala log)'],['meta','Meta condiciona incremento tarifario'],['igualdad','Igualdad de oportunidades (INEI + quién acarrea el agua)'],['ciudadana','Señal ciudadana (reportes de la zona)']].map(([k,l])=>`<div class="sl"><label>${l}</label><b id="w_${k}">${W[k]}</b><input type="range" min="0" max="100" value="${W[k]}" data-k="${k}"></div>`).join('')}
+  <p class="mut">Mueve los pesos y mira cómo cambia el orden. El criterio de igualdad usa la escala 0/1/2 de la guía de género de la Sunass con datos departamentales del INEI.</p></details>
+  <h3>Expedientes en trámite, por prioridad</h3>
+  ${ab.length ? ab.map(cardExp).join('') : '<div class="note dk">No hay expedientes en trámite en esta fecha.</div>'}
+  <label class="toggle"><input type="checkbox" id="vc" ${ST.verCerrados?'checked':''}> Mostrar también los ${concl.length} expedientes cerrados</label>
+  ${ST.verCerrados ? concl.sort((a,b)=>b.fecha_inicio.localeCompare(a.fecha_inicio)).map(cardExp).join('') : ''}
+  <div id="ficha"></div>`;
+  bindSimBar(); bindFiltros();
+  document.querySelectorAll('.exp').forEach(c=>c.onclick=()=>{ ST.sel=c.dataset.id; ST.tab='alertas'; ST.diff=null; render(); $('#ficha').scrollIntoView({behavior:'smooth'}); });
+  document.querySelectorAll('.sl input').forEach(i=>{ i.oninput=()=>{$('#w_'+i.dataset.k).textContent=i.value;}; i.onchange=()=>{ W[i.dataset.k]=+i.value; ST.wOpen=true; render(); }; });
+  document.querySelector('details.w').ontoggle = ev => { ST.wOpen = ev.target.open; };
+  $('#vc').onchange = ev => { ST.verCerrados = ev.target.checked; render(); };
+  ficha(xs.find(x=>x.id_expediente===ST.sel));
+}
+function cardExp(x){
+  const venc = x.abierto ? (x.dias<0 ? `<b style="color:var(--alta)">vencido hace ${-x.dias} d</b>` : `vence en ${x.dias} d`) : `cerrado · ${esc((x.resultado||'').replaceAll('_',' '))}`;
+  const sim = (ST.sims[x.id_expediente]||[]).length ? '<span class="pill Sim">simulado</span>' : '';
+  return `<div class="card exp ${x.id_expediente===ST.sel?'sel':''}" data-id="${x.id_expediente}">
+  ${x.abierto?`<div class="score" style="--p:${x.p.toFixed(0)};--c:${scoreColor(x.p)}"><i>${x.p.toFixed(0)}</i></div>`:`<div class="score" style="--p:0;--c:#ccc"><i>✓</i></div>`}
+  <div><div class="t">${x.alerta_max?`<span class="pill ${x.alerta_max}">${x.alerta_max}</span>`:''}${sim}${x.id_expediente} · ${esc(x.nombre_eps)}</div>
+  <div class="s">${x.tipo_nombre} · ${venc}${x.abierto?` · le toca a <b>${esc(x.responsable_nombre)}</b>`:''}${x.monto_solicitado?` · ${soles(x.monto_solicitado)}`:''}</div>${x.abierto?chipsHTML(x):''}</div></div>`;
+}
+function textos(x){
+  const fl = x.hx.filter(h=>h.falta);
+  const accion = x.abierto ? (x.cur ? `Le toca a <b>${esc(x.responsable_nombre)}</b>: ${esc(x.cur.descripcion)} (${x.cur.dh} días hábiles en este hito).` : 'Sin hito en curso registrado: revisar el siguiente paso.')
+                           : `Cerrado el ${f(x.fecha_conclusion)} · resultado: <b>${esc((x.resultado||'').replaceAll('_',' '))}</b>.`;
+  const evid = fl.length ? `<b>${fl.length}</b> hito(s) sin documento: ${fl.map(h=>esc(h.descripcion)).join('; ')}.` : 'Ninguna.';
+  const porque = x.tipo_procedimiento==='revision_periodica' ? `Define tarifas y metas ${x.periodo_regulatorio} para ${num(x.poblacion)} personas servidas.`
+    : `${soles(x.monto_solicitado)} en juego · ${num(x.poblacion)} personas${x.meta_condiciona?' · meta que condiciona el incremento tarifario':''}.`;
+  let porque2 = porque;
+  if(x.gen && x.gen.total>=3){ const c = x.gen.pts.map((p,i)=>p?GEN_CRIT[i].k.toLowerCase():null).filter(Boolean); porque2 += ` <b>Igualdad de oportunidades:</b> en ${DEPN[x.dep]||x.dep} ${c.length>1?c.slice(0,-1).join(', ')+' y '+c.slice(-1):c[0]} superan el promedio nacional (INEI).`; }
+  return {accion, evid, porque: porque2};
+}
+function ficha(x){
+  if(!x){ $('#ficha').innerHTML=''; return; }
+  const t = textos(x);
+  const sup = x.abierto && x.fecha_estimada < ST.corte;
+  const linked = ST.links.filter(l=>l.exp===x.id_expediente);
+  let h = `<div class="card" style="margin-top:16px;border-color:var(--sol)">
+  <h2 style="margin-top:0">${x.id_expediente} · ${x.tipo_nombre}</h2>
+  <p class="mut">${esc(x.nombre_eps)} (${x.cod_eps}) · ${D.norma[x.tipo_procedimiento]||''} · inicio ${f(x.fecha_inicio)} · fecha límite ${f(x.limite)}${x.limite!==x.fecha_limite?' <b>(ajustada por suspensión simulada)</b>':''} · ${x.hx.length} hitos</p>
+  ${ST.diff && ST.diff.id===x.id_expediente ? diffBox(ST.diff) : ''}
+  ${x.abierto?chipsHTML(x):''}
+  ${x.abierto?plazos3(x):''}
+  <div class="qs"><div class="q"><h4>¿Qué acción requiere?</h4>${t.accion}</div><div class="q"><h4>¿Qué evidencia falta?</h4>${t.evid}</div><div class="q"><h4>¿Por qué importa?</h4>${t.porque}</div></div>
+  <div class="mets">${x.abierto ? `
+  <div><span>${x.dias<0?'Días de vencido':'Días para vencer'}</span><b style="color:${x.dias<0?'var(--alta)':'inherit'}">${Math.abs(x.dias)}</b></div>
+  <div><span>Decisión estimada</span><b>${f(x.fecha_estimada)}</b>${sup?'<em>fecha ya superada</em>':''}</div>
+  <div><span>Puntaje de prioridad</span><b>${x.p.toFixed(0)}/100</b></div>` : `
+  <div><span>Fuera de plazo</span><b>${x.fuera_plazo?'Sí':'No'}</b></div><div><span>Fecha de cierre</span><b>${f(x.fecha_conclusion)}</b></div><div><span>Documento final</span><b>${esc(x.documento_final||'—')}</b></div>`}
+  <div><span>Hitos con documento</span><b>${x.hx.length?Math.round(x.hx.filter(h=>h.doc).length/x.hx.length*100):0} %</b></div></div>
+  ${x.abierto ? `<div class="note dk" style="font-size:13px"><b>🕹️ Simular una actuación al ${f(ST.corte)}:</b><div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+    <button class="btn" id="s_pedir" ${hayPedidoAbierto(x.id_expediente)?'disabled':''}>📨 Sunass pide información</button>
+    <button class="btn" id="s_resp" ${hayPedidoAbierto(x.id_expediente)?'':'disabled'}>📥 La EPS responde</button>
+    <button class="btn" id="s_adv">⏩ Avanzar 10 días</button></div>
+    <div class="mut" style="margin-top:4px">Las acciones simuladas se marcan en negro y no modifican los datos de la muestra.</div></div>` : ''}
+  <div class="tabs">${[['alertas','🚨 Alertas'],['porque','💬 ¿Por qué?'],['ruta','🗺️ Ruta'],['impacto','💰 Impacto'],...(x.tipo_procedimiento==='cambio_programa_inversiones'?[['pi','🔁 Cambio del PI']]:[]),['puntaje','🧮 Puntaje'],['reporte','📋 Reporte']].map(([k,l])=>`<button data-t="${k}" class="${ST.tab===k?'on':''}">${l}</button>`).join('')}</div>
+  <div id="tc"></div></div>`;
+  $('#ficha').innerHTML = h;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ ST.tab=b.dataset.t; const y=scrollY; ficha(x); scrollTo(0,y); });
+  if(x.abierto){
+    $('#s_pedir').onclick = () => { const y=scrollY; simular(x.id_expediente,'pedir'); scrollTo(0,y); };
+    $('#s_resp').onclick = () => { const y=scrollY; simular(x.id_expediente,'responde'); scrollTo(0,y); };
+    $('#s_adv').onclick = () => { const y=scrollY; const b=snap(x); ST.corte=addDays(ST.corte,10); const a=estado(ST.corte).find(z=>z.id_expediente===x.id_expediente); ST.diff = a ? {id:x.id_expediente, accion:'avanzar', before:b, after:snap(a)} : null; render(); scrollTo(0,y); };
+  }
+  const tc = $('#tc');
+  if(ST.tab==='alertas') tc.innerHTML = (x.alertas.length ? x.alertas.map(alertaHTML).join('') : `<div class="note ok">${x.abierto?'Sin alertas activas.':'Expediente cerrado.'}</div>`) + (linked.length ? `<h3>Documentos vinculados con el lector</h3>${linked.map(l=>`<div class="al" style="border-left-color:var(--real)"><b>${esc(l.tipo)} <span class="doc">${esc(l.numero)}</span></b> · ${esc(l.fecha||'sin fecha')}<small>Validado por una persona en esta sesión · ${esc(l.accion)}</small></div>`).join('')}` : '');
+  if(ST.tab==='ruta') tc.innerHTML = ruta(x.hx,true) + etapas(x.hx);
+  if(ST.tab==='porque') tc.innerHTML = explicar(x);
+  if(ST.tab==='pi') tc.innerHTML = cambioPI(x);
+  if(ST.tab==='impacto') tc.innerHTML = impacto(x);
+  if(ST.tab==='puntaje') tc.innerHTML = x.abierto ? tablaPuntaje(x) : '<div class="note i">El puntaje solo se calcula para expedientes en trámite.</div>';
+  if(ST.tab==='reporte'){ const txt = reporte(x); tc.innerHTML = `<p class="mut">Resumen listo para pegar en un correo o informe. Revísalo antes de enviarlo.</p><textarea id="rep" readonly style="min-height:260px">${esc(txt)}</textarea><button class="btn pri" id="cp" style="margin-top:8px">Copiar resumen</button> <span id="cpm" class="mut"></span>`;
+    $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(txt); $('#cpm').textContent='Copiado ✓'; } catch(e){ const t=$('#rep'); t.select(); document.execCommand && document.execCommand('copy'); $('#cpm').textContent='Selecciona el texto y cópialo.'; } }; }
+}
+const alertaHTML = a => `<div class="al" style="border-left-color:${C[a.nivel]}"><span class="pill ${a.nivel}">${a.nivel}</span><b>${a.regla}</b> <span class="tagg">${a.tipo}</span><div>${esc(a.detalle)}</div><small>Fuente: ${esc(a.fuente)}</small><div class="esc">⬆️ Escalar a: <b>${escalar(a.nivel)}</b></div></div>`;
+function plazos3(x){
+  const n = `<div><i>1 · Normativo (RGT)</i><b>${f(x.limite)}</b>${x.plazo_maximo_dh?`${num(x.plazo_maximo_dh)} DH máximo`:'según la muestra'}${x.dias_suspension_dh?` + ${num(x.dias_suspension_dh)} DH suspendidos`:''} · ${x.dias<0?`<span style="color:var(--alta)">vencido hace ${-x.dias} d</span>`:`faltan ${x.dias} d`}</div>`;
+  const c = x.cur;
+  const g = `<div><i>2 · Interno de gestión (flujograma)</i>${c&&c.plazo_referencial_dh!=null&&c.cuenta_plazo?`<b>${c.dh} de ${c.plazo_referencial_dh} DH</b>${esc(c.descripcion)}${c.dh>c.plazo_referencial_dh?' · <span style="color:var(--alta)">excedido</span>':''}`:'<b>—</b>El hito actual no tiene subplazo en el flujograma'}</div>`;
+  const o = `<div><i>3 · Individualizado (oficio)</i>${c&&!c.cuenta_plazo?`<b>${c.dh}${c.plazo_referencial_dh?` de ${c.plazo_referencial_dh}`:''} DH</b>Plazo otorgado a la EPS; suspende el de la Sunass`:'<b>—</b>No hay un plazo de oficio corriendo'}</div>`;
+  return `<div class="pl3">${n}${g}${o}</div>`;
+}
+function explicar(x){
+  if(!x.abierto) return '<div class="note i">La explicación de prioridad solo aplica a expedientes en trámite.</div>';
+  const t = W.urgencia+W.monto+W.poblacion+W.meta+W.igualdad+W.ciudadana || 1;
+  const comp = [['la urgencia del plazo',x.c_urgencia*W.urgencia],['el monto en juego',x.c_monto*W.monto],['la población servida',x.c_poblacion*W.poblacion],['la meta que condiciona el incremento tarifario',x.c_meta*W.meta],['los criterios de igualdad de oportunidades',x.c_igualdad*W.igualdad],['los reportes de la población de su zona',(x.c_ciudad||0)*W.ciudadana]].map(([k,v])=>[k,v/t*100]).sort((a,b)=>b[1]-a[1]);
+  const top = comp.filter(c=>c[1]>=1);
+  const ab = estado(ST.corte).filter(z=>z.abierto && pasaFiltro(z)).sort((a,b)=>b.p-a.p);
+  const i = ab.findIndex(z=>z.id_expediente===x.id_expediente), sig = ab[i+1], ant = ab[i-1];
+  let cmp = '';
+  if(sig){ const d = x.p - sig.p; cmp = `Va por delante de <b>${sig.id_expediente}</b> (${sig.p.toFixed(0)} puntos) por ${d.toFixed(0)} punto(s)`+(x.dias<sig.dias?`, sobre todo porque su plazo está más cerca (${x.dias} vs ${sig.dias} días)`:'')+'.'; }
+  if(ant) cmp += ` Lo supera <b>${ant.id_expediente}</b> (${ant.p.toFixed(0)} puntos).`;
+  const g = x.gen ? `<div class="exq"><h4>Criterios de igualdad de oportunidades · ${DEPN[x.dep]||x.dep}</h4>
+    <div class="crit">${GEN_CRIT.map((c,k)=>`<span>${c.k}: ${String(x.gen.v[k]).replace('.',',')} % (nacional ${String(GEN_NAC[k]).replace('.',',')} %)</span><span>${x.gen.pts[k]} / 2</span>`).join('')}<span><b>Total</b></span><span>${x.gen.total} / 8</span></div>
+    <div class="mut" style="font-size:12px">Escala de la guía de género de la Sunass: 2 = supera en 20 % o más el promedio nacional · 1 = lo supera · 0 = está por debajo. Datos departamentales del INEI (Brechas de Género 2025); no miden la localidad exacta.</div></div>` : '';
+  return `<div class="exq"><h4>💬 ¿Por qué está en el puesto ${i+1} de ${ab.length}${ST.fProc!=='todos'||ST.fEps!=='todas'?' (con los filtros actuales)':''}?</h4>
+  <p style="margin:4px 0">Tiene <b>${x.p.toFixed(0)} de 100 puntos</b>. Lo que más pesa es ${top.slice(0,2).map(c=>`${c[0]} (${c[1].toFixed(0)} pts)`).join(' y ')||'nada en particular'}. ${cmp}</p>
+  <p style="margin:4px 0">${x.alertas.length?`Tiene ${x.alertas.length} alerta(s); la más alta es <b>${x.alerta_max}</b>, así que se escala a <b>${escalar(x.alerta_max)}</b>.`:'No tiene alertas activas.'} ${x.cur?`Ahora le toca a <b>${esc(x.responsable_nombre)}</b>.`:''}</p></div>
+  ${g}
+  <p class="mut">Explicación generada con las mismas reglas del puntaje, sin IA: se puede reproducir paso a paso en la pestaña 🧮 Puntaje. Si cambias los pesos, la explicación cambia.</p>`;
+}
+function cambioPI(x){
+  const rows = XT.pim[x.id_expediente], cur = XT.prow[x.id_expediente];
+  if(rows){
+    const anios = [...new Set(rows.map(r=>r[3]))].sort();
+    const o = rows.reduce((s,r)=>s+r[4],0), v = rows.reduce((s,r)=>s+r[5],0), pr = rows[0];
+    return `<div class="note i"><b>${esc(pr[1])}</b> · ${esc(pr[2])} · ${num(pr[6])} personas beneficiarias</div>
+    <table><tr><th>Año</th><th>Antes (original)</th><th>Después (vigente)</th><th>Cambio</th></tr>
+    ${anios.map(a=>{const r=rows.filter(z=>z[3]===a); const ro=r.reduce((s,z)=>s+z[4],0), rv=r.reduce((s,z)=>s+z[5],0); return `<tr><td>${a}</td><td>${soles(ro)}</td><td>${soles(rv)}</td><td style="color:${rv-ro<0?'var(--alta)':'var(--ok)'}">${rv-ro>=0?'+':'−'}${soles(Math.abs(rv-ro))}</td></tr>`;}).join('')}
+    <tr><td><b>Total</b></td><td><b>${soles(o)}</b></td><td><b>${soles(v)}</b></td><td><b>${v-o>=0?'+':'−'}${soles(Math.abs(v-o))}</b></td></tr></table>
+    <p class="mut">El cambio reprograma montos entre años del mismo proyecto. Fuente: DS03 (monto_programado_original vs. vigente, id_expediente_modificacion). Aprobado ≠ ejecutado.</p>`;
+  }
+  if(cur){
+    const pr = cur[0], v = cur.reduce((s,r)=>s+r[5],0);
+    return `<div class="note i"><b>${esc(pr[1])}</b> · ${esc(pr[2])} · ${num(pr[6])} personas beneficiarias</div>
+    <table><tr><th>Año</th><th>Programado vigente hoy</th></tr>${cur.map(r=>`<tr><td>${r[3]}</td><td>${soles(r[5])}</td></tr>`).join('')}
+    <tr><td><b>Total vigente</b></td><td><b>${soles(v)}</b></td></tr><tr><td><b>Monto solicitado en el cambio</b></td><td><b>${soles(x.monto_solicitado)}</b></td></tr></table>
+    <p class="mut">Expediente en trámite: el programa aún no cambia. Cuando se apruebe, esta pestaña mostrará el antes y el después por año (DS03).</p>`;
+  }
+  return '<div class="note i">No hay proyectos de DS03 vinculados a este cambio.</div>';
+}
+function diffBox(dif){
+  const b=dif.before, a=dif.after, ch=[];
+  const nom = {pedir:'Sunass pide información', responde:'La EPS responde', avanzar:'Avanzar 10 días'}[dif.accion];
+  if(b.resp!==a.resp) ch.push(`<li>Responsable: <b>${esc(b.resp)}</b> → <b>${esc(a.resp)}</b></li>`);
+  if(b.actual!==a.actual) ch.push(`<li>Paso actual: «${esc(a.actual)}»</li>`);
+  if(b.limite!==a.limite) ch.push(`<li>Fecha límite: ${f(b.limite)} → <b>${f(a.limite)}</b> (se descuenta la suspensión)</li>`);
+  a.al.filter(r=>!b.al.includes(r)).forEach(r=>ch.push(`<li class="add">+ Nueva alerta: ${esc(r)}</li>`));
+  b.al.filter(r=>!a.al.includes(r)).forEach(r=>ch.push(`<li class="del">− Se resolvió: ${esc(r)}</li>`));
+  return `<div class="diff"><b>¿Qué cambió? · ${nom}</b><ul>${ch.join('')||'<li>Sin cambios en responsable ni alertas.</li>'}</ul></div>`;
+}
+function ruta(hx, interno){
+  const maxdh = Math.max(...hx.map(h=>Math.max(h.dh||0,h.plazo_referencial_dh||0)),1);
+  return `<div class="leg">${Object.entries(ESTC).map(([k,c])=>`<span style="--c:${c}">${k}</span>`).join('')}</div><div class="tl" style="margin-top:12px">` + hx.map(h=>{
+    let doc = h.doc; if(!interno) doc = (doc && /^(OF|RCD|RD)-/.test(doc)) ? doc : null;
+    const docTxt = doc ? `📄 ${doc}` : (h.falta && interno ? '⚠️ sin documento' : '');
+    return `<div class="hi" style="--c:${h._sim?'#111':ESTC[h.estado_hito]}"><div class="d">${h._sim?'<span class="pill Sim">sim</span>':''}${esc(h.descripcion)}</div>
+    <div class="m">${esc(h.responsable_nombre)} · ${f(h.fecha_inicio)} → ${h.fin?f(h.fin):'<b>en curso</b>'} · ${h.dh} DH${h.plazo_referencial_dh?` (ref. ${h.plazo_referencial_dh})`:''}${!h.cuenta_plazo?' · <span class="tagg">no cuenta plazo</span>':''} ${docTxt?'· '+docTxt:''}</div>
+    ${interno?`<div class="bar" style="--c:${ESTC[h.estado_hito]}"><i style="width:${h.dh/maxdh*100}%"></i>${h.plazo_referencial_dh?`<u style="left:${h.plazo_referencial_dh/maxdh*100}%"></u>`:''}</div>`:''}</div>`;
+  }).join('') + '</div>';
+}
+function etapas(hx){
+  const g = {};
+  hx.forEach(h=>{ const k=h.etapa||'—'; g[k]=g[k]||{u:0,s:0,p:h.plazo_etapa_dh}; if(h.cuenta_plazo) g[k].u+=h.dh; else g[k].s+=h.dh; });
+  const mx = Math.max(...Object.values(g).map(v=>Math.max(v.u+v.s,v.p||0)),1);
+  const nom = k => k==='unica'?'Etapa única':k.replace(/^\d_/,'').replace(/^./,c=>c.toUpperCase());
+  const lento = hx.reduce((a,b)=>b.dh>a.dh?b:a, hx[0]);
+  return `<h3>¿Dónde se acumula el tiempo?</h3>` + Object.entries(g).map(([k,v])=>`
+  <div style="margin:8px 0"><div style="font-size:13px;display:flex;justify-content:space-between;gap:8px"><b>${nom(k)}</b><span class="mut">${v.u} DH Sunass${v.s?` + ${v.s} DH suspendido`:''}${v.p?` · plazo ${v.p} DH`:''}</span></div>
+  <div class="stack"><i style="width:${v.u/mx*100}%;background:${v.p&&v.u>v.p?'var(--alta)':'var(--sol)'}"></i><i style="width:${v.s/mx*100}%;background:var(--info)"></i>${v.p?`<u style="left:${v.p/mx*100}%"></u>`:''}</div></div>`).join('') +
+  `<div class="leg"><span style="--c:var(--sol)">Días hábiles de la Sunass</span><span style="--c:var(--alta)">Supera el plazo de la etapa</span><span style="--c:var(--info)">Plazo suspendido (EPS)</span></div>
+  ${lento?`<p class="mut">Hito más largo: «${esc(lento.descripcion)}» (${lento.dh} DH, ${esc(lento.responsable_nombre)}).</p>`:''}`;
+}
+function impacto(x){
+  const i = x.impacto, pr = i.proyecto, ej = i.ejecucion;
+  let c1 = `<b>${soles(x.monto_solicitado)}</b><p>monto solicitado</p>` + (x.monto_aprobado!=null?`<p>Aprobado: <b style="font-size:15px;display:inline">${soles(x.monto_aprobado)}</b></p>`:''), c2='', c3='';
+  if(pr){
+    c1 += `<p>${esc(pr.nombre)} · ${pr.tipo} · ${esc(pr.componente.replaceAll('_',' '))}<br>CUI: ${pr.cui||'sin CUI ⚠️'} · programado vigente ${soles(pr.monto_vigente)} (${pr.anios.join(', ')})</p>`;
+    c2 = ej ? `<b>${num(ej.avance_fisico)} %</b><p>avance físico · ${esc(ej.estado.replaceAll('_',' '))}<br>Ejecutado: ${soles(ej.ejecutado)} (DS04, ${ej.trimestre})</p>` : '<p>Sin dato de ejecución en DS04.</p>';
+    c3 = `<b>${num(pr.poblacion)}</b><p>personas en ${esc(pr.localidad)}<br>Meta: ${pr.meta||'sin meta asociada'}${pr.condiciona===true?' (condiciona el incremento tarifario)':pr.condiciona===false?' (no condiciona el incremento)':''}</p>`;
+  } else if(i.fondo){
+    c2 = `<b>${soles(i.fondo.saldo)}</b><p>saldo del Fondo de Inversiones (DS05, ${i.fondo.mes})<br>La solicitud equivale al ${Math.round(x.monto_solicitado/i.fondo.saldo*100)} % del saldo</p>`;
+    c3 = `<b>${num(i.pob_servida)}</b><p>población servida por la EPS<br>Motivo: ${esc(x.motivo)}</p>`;
+  } else if(i.metas){
+    c1 = `<b>${num(i.programa.n)}</b><p>proyectos del programa vigente · ${soles(i.programa.monto)}<br>La revisión aprueba el marco tarifario y las metas ${x.periodo_regulatorio}.</p>`;
+    c2 = `<b>${num(i.metas.cumplimiento_prom)} %</b><p>cumplimiento promedio de ${i.metas.n} metas de gestión (${i.metas.anio})</p>`;
+    c3 = `<b>${num(i.pob_servida)}</b><p>población servida<br>${i.metas.condicionan} metas condicionan el incremento tarifario</p>`;
+  }
+  return `<div class="imp"><div class="card"><h5>1 · Solicitado / aprobado</h5>${c1}</div><div class="card"><h5>2 · Ejecutado</h5>${c2}</div><div class="card"><h5>3 · Beneficio esperado (hipótesis)</h5>${c3}</div></div>
+  <p class="mut">Una aprobación no es una obra terminada ni una mejora del servicio comprobada. <a href="#mapa">Ver en el mapa →</a></p>`;
+}
+function tablaPuntaje(x){
+  const t = W.urgencia+W.monto+W.poblacion+W.meta+W.igualdad+W.ciudadana || 1;
+  const rows = [['Días para vencer',x.c_urgencia,W.urgencia],['Monto en juego',x.c_monto,W.monto],['Población (log)',x.c_poblacion,W.poblacion],['Meta tarifaria',x.c_meta,W.meta],['Igualdad de oportunidades',x.c_igualdad,W.igualdad],['Señal ciudadana',x.c_ciudad||0,W.ciudadana]];
+  return `<table><tr><th>Componente</th><th>Valor 0–1</th><th>Peso</th><th>Aporte</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toFixed(2)}</td><td>${r[2]}</td><td><b>${(r[1]*r[2]/t*100).toFixed(1)}</b></td></tr>`).join('')}
+  <tr><td colspan="3"><b>Total</b></td><td><b>${x.p.toFixed(0)}</b></td></tr></table>
+  <p class="mut">Urgencia = 1 si venció; si no, 1 − días/60. Monto y población en escala logarítmica entre los expedientes en trámite, para no relegar a localidades pequeñas. Igualdad = puntos INEI / 8, promediado con la proporción de reportes donde mujeres o niñas acarrean el agua (si hay 5 o más). Señal ciudadana = reportes iguales del día en la localidad más afectada de la EPS / umbral de 10.${x.senal?` Hoy: ${x.senal.max} reportes de «${x.senal.tipo}» en ${x.senal.loc}.`:''}</p>`;
+}
+function reporte(x){
+  const strip = s => s.replace(/<[^>]+>/g,'');
+  const t = textos(x);
+  const L = [`RUTA DEL SOL · Resumen de expediente (datos simulados, corte ${f(ST.corte)})`, '',
+    `Expediente: ${x.id_expediente} · ${x.tipo_nombre} (${D.norma[x.tipo_procedimiento]||''})`,
+    `EPS: ${x.nombre_eps} (${x.cod_eps})`,
+    `Inicio: ${f(x.fecha_inicio)} · Fecha límite: ${f(x.limite)} · Estado: ${x.abierto?(x.dias<0?`VENCIDO hace ${-x.dias} días`:`en trámite, vence en ${x.dias} días`):'cerrado'}`, '',
+    `Acción requerida: ${strip(t.accion)}`, `Evidencia faltante: ${strip(t.evid)}`, `Por qué importa: ${strip(t.porque)}`];
+  if(x.abierto){ L.push(`Decisión estimada: ${f(x.fecha_estimada)} (fecha límite + retraso típico de casos parecidos; error medio ±7,4 días en la validación)`, `Puntaje de prioridad: ${x.p.toFixed(0)}/100`); }
+  if(x.alertas.length){ L.push('', 'Alertas:'); x.alertas.forEach(a=>L.push(`- [${a.nivel}] ${a.regla}: ${a.detalle} (Fuente: ${a.fuente})`)); }
+  L.push('', 'Últimos hitos:'); x.hx.slice(-4).forEach(h=>L.push(`- ${f(h.fecha_inicio)} ${h.descripcion} · ${h.responsable_nombre}${h.doc?` · ${h.doc}`:''}${h.fin?'':' (en curso)'}`));
+  L.push('', 'Nota: plazos de flujograma referenciales; este resumen no constituye una decisión oficial.');
+  return L.join('\n');
+}
+
+
+// ======================================================= vista equipo (administrativa)
+function vEquipo(){
+  const xsAll = estado(ST.corte), xs = xsAll.filter(pasaFiltro), ab = xs.filter(x=>x.abierto);
+  const porA = ANALISTAS.map(a=>{ const q=ab.filter(x=>x.analista===a); return {a, n:q.length, v:q.filter(x=>x.dias<0).length, pv:q.filter(x=>x.dias>=0&&x.dias<=20).length, eq:q.filter(x=>/SRT/.test(x.responsable||'')).length, ids:q}; });
+  const areas = {}; ab.forEach(x=>{ const k=AREAS[x.responsable]||x.responsable||'—'; (areas[k]=areas[k]||[]).push(x); });
+  const hx = xs.flatMap(x=>x.hx.filter(h=>h.cuenta_plazo!==undefined).map(h=>({...h, tipo:x.tipo_procedimiento})));
+  const grp = {}; hx.forEach(h=>{ const k=h.descripcion; const g=grp[k]=grp[k]||{k, resp:h.responsable, ds:[], ref:h.plazo_referencial_dh, exc:0, enc:0}; g.ds.push(h.dh); if(h.excede) g.exc++; if(h.en_curso) g.enc++; });
+  const med = a => { const s=[...a].sort((p,q)=>p-q); return s.length? s[Math.floor((s.length-1)/2)] : 0; };
+  const cb = Object.values(grp).filter(g=>g.ds.length>=2).map(g=>({...g, med:med(g.ds), n:g.ds.length})).sort((a,b)=>b.med-a.med).slice(0,8);
+  const mx = Math.max(...cb.map(g=>Math.max(g.med,g.ref||0)),1);
+  $('#app').innerHTML = simBar() + `<h2>Vista del equipo</h2>
+  <p class="mut">Para la jefatura: quién tiene cada expediente, en qué área está detenido y en qué paso se acumula el tiempo. Al ${f(ST.corte)}.</p>
+  ${filtros(xsAll,true)}
+  <div class="note w" style="font-size:12.5px">👤 La asignación por analista es <b>simulada</b> (la bitácora de actuaciones DS10 no venía en la muestra) y los nombres son ficticios. Las áreas y los días sí salen de DS02.</div>
+  <h3>Carga por analista</h3>
+  <table><tr><th>Analista</th><th>En trámite</th><th>Vencidos</th><th>Por vencer</th><th>En su área ahora</th></tr>
+  ${porA.map(r=>`<tr><td>${esc(r.a)}</td><td><b>${r.n}</b></td><td style="color:${r.v?'var(--alta)':'inherit'}">${r.v}</td><td>${r.pv}</td><td>${r.eq} · ${r.ids.map(x=>`<a href="#sunass" data-go="${x.id_expediente}">${x.id_expediente}</a>`).join(' ')||'—'}</td></tr>`).join('')}</table>
+  <h3>¿Dónde está detenido cada expediente?</h3>
+  ${Object.entries(areas).sort((a,b)=>b[1].length-a[1].length).map(([k,q])=>`<div style="margin:8px 0"><div style="font-size:13px;display:flex;justify-content:space-between;gap:8px"><b>${esc(k)}</b><span class="mut">${q.length} expediente(s) · ${q.reduce((s,x)=>s+(x.cur?x.cur.dh:0),0)} DH acumulados en el paso actual</span></div>
+   <div class="stack"><i style="width:${q.length/Math.max(ab.length,1)*100}%;background:${q.some(x=>x.dias<0)?'var(--alta)':'var(--sol)'}"></i></div>
+   <div class="mut" style="font-size:12px">${q.map(x=>`<a href="#sunass" data-go="${x.id_expediente}">${x.id_expediente}</a> (${x.cur?x.cur.dh:0} DH${x.dias<0?', vencido':''})`).join(' · ')}</div></div>`).join('')||'<div class="note ok">No hay expedientes en trámite con estos filtros.</div>'}
+  <h3>Cuellos de botella: pasos que más tardan</h3>
+  <p class="mut">Mediana de días hábiles por paso, en todos los expedientes con estos filtros (incluye cerrados). La raya marca el subplazo del flujograma cuando existe.</p>
+  ${cb.map(g=>`<div style="margin:8px 0"><div style="font-size:13px;display:flex;justify-content:space-between;gap:8px"><b>${esc(g.k)}</b><span class="mut">${esc(AREAS[g.resp]||g.resp)} · mediana ${g.med} DH · ${g.n} casos${g.ref?` · ${g.exc} excedieron ${g.ref} DH`:''}${g.enc?` · ${g.enc} en curso`:''}</span></div>
+   <div class="stack"><i style="width:${g.med/mx*100}%;background:${g.ref&&g.med>g.ref?'var(--alta)':'var(--sol)'}"></i>${g.ref?`<u style="left:${g.ref/mx*100}%"></u>`:''}</div></div>`).join('')}
+  <div class="note i" style="font-size:13px"><b>Cómo se usa:</b> si un paso se repite arriba en varios procesos, el problema no es un expediente sino el flujo (por ejemplo, una firma que se acumula). Eso es lo que hoy no se ve en correos ni WhatsApp.</div>`;
+  bindSimBar(); bindFiltros();
+  document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{ ST.sel=a.dataset.go; ST.tab='alertas'; });
+}
+
+// ======================================================= casos reales
+const REALES = {
+ tacna:{nombre:'EPS TACNA S.A.', proc:'Cambio al programa de inversiones', norma:'Art. 93 RGT', exp:'N.° 013-2026-SUNASS-DRE-PI', inicio:'2026-07-17', fin:'2026-08-28',
+  resultado:'Autorizado: S/ 3 817 752 de recursos liberados para adquirir 19 935 micromedidores ultrasónicos (RCD N.° 00032-2026-SUNASS-CD).',
+  hitos:[
+   {f:'2026-07-17', a:'EPS', d:'Solicita la modificación del programa de inversiones (párrafo 93.2).', doc:'Oficio N.° 1447-2025/300.600/EPS TACNA S.A.', nota:'La RCD lo cita como «1447-2025» y el Informe 031 como «1447-2026»: el sistema marcaría la inconsistencia para revisión humana.', alerta:true},
+   {f:'2026-08-11', a:'Sunass', d:'La SRT requiere información adicional y otorga 3 días hábiles (firmado el 07/08, notificado el 11/08).', doc:'Oficio N.° 00156-2026-SUNASS-DRE-SRT', plazo:'Individualizado: 3 DH → vence el 14/08/2026 (cálculo referencial).'},
+   {f:'2026-08-12', a:'EPS', d:'Solicita ampliación del plazo por 3 días.', doc:'Oficio N.° 1590-2026/300.600/EPS TACNA S.A.'},
+   {f:'2026-08-13', a:'Sunass', d:'Concede la ampliación de 3 días hábiles (remitido el 13/08; la RCD indica notificación el 14/08).', doc:'Oficio N.° 00162-2026-SUNASS-DRE-SRT', plazo:'Prórroga: +3 DH → nuevo vencimiento referencial 19/08/2026.'},
+   {f:'2026-08-14', a:'EPS', d:'Remite la información requerida (14 902 medidores).', doc:'Oficio N.° 1628-2026/300.600/EPS TACNA S.A.'},
+   {f:'2026-08-20', a:'EPS', d:'Envía por correo la ficha actualizada con la cantidad definitiva (19 935 medidores).', doc:null, nota:'Sin número de documento: es un correo electrónico. Además, es posterior al vencimiento referencial del 19/08.', alerta:true},
+   {f:'2026-08-24', a:'Sunass', d:'La SRT emite opinión técnica.', doc:'Informe N.° 031-2026-SUNASS-DRE-SRT'},
+   {f:'2026-08-24', a:'Sunass', d:'La DRE eleva el proyecto de resolución a la Gerencia General.', doc:'Memorando N.° 00327-2026-SUNASS-DRE'},
+   {f:'2026-08-28', a:'Sunass', d:'El Consejo Directivo autoriza el uso de los recursos e incluye el proyecto en el programa de inversiones.', doc:'RCD N.° 00032-2026-SUNASS-CD'}],
+  metr:[['Duración total','42 días calendario (26 días hábiles)'],['Suspensión por requerimiento','3 DH (+3 DH de prórroga)'],['Documentos enlazados','8 de 9 hitos'],['Monto decidido','S/ 3 817 752']]},
+ pasco:{nombre:'EMAPA PASCO S.A.', proc:'Revisión periódica (estudio tarifario 2025-2027)', norma:'Arts. 45–49 RGT', exp:'N.° 014-2024-SUNASS-DRT-FT', inicio:'2024-08-27', fin:'2024-12-13',
+  resultado:'Aprobados la fórmula tarifaria, la estructura tarifaria, las metas de gestión y los costos máximos de servicios colaterales de EMAPA PASCO para 2025-2027 (RCD N.° 00076-2024-SUNASS-CD).',
+  hitos:[
+   {f:'2024-08-27', a:'EPS', d:'Solicita la revisión tarifaria periódica y presenta su Plan Maestro Optimizado (PMO). Recibido por la Sunass el 27/08.', doc:'Oficio N.° 355-2024-GG-EMAPA PASCO S.A.', nota:'El documento está escaneado y no tiene texto legible: el lector no puede extraer sus datos y la fecha se toma de la resolución de inicio.', alerta:true},
+   {f:'2024-08-29', a:'Sunass', d:'La DRT formula observaciones a la solicitud (art. 39 RGT) y otorga 10 días hábiles para subsanar.', doc:'Oficio N.° 00396-2024-SUNASS-DRT', plazo:'Individualizado: 10 DH desde la notificación (29/08).'},
+   {f:'2024-09-05', a:'EPS', d:'Subsana las observaciones (recibido por la Sunass el 05/09, en 4 días hábiles).', doc:'Oficio N.° 366-2024-GG-EMAPA PASCO S.A.'},
+   {f:'2024-09-13', a:'Sunass', d:'La DRT inicia el procedimiento de revisión periódica (publicado en El Peruano el 15/09).', doc:'Resolución N.° 00015-2024-SUNASS-DRT', plazo:'Normativo: desde aquí corren los plazos de los arts. 45–49 del RGT.'},
+   {f:'2024-09-16', a:'Sunass', d:'Remite a la EPS la resolución de inicio.', doc:'Oficio N.° 409-2024-SUNASS-DRT'},
+   {f:'2024-09-23', a:'Sunass', d:'La DRT envía a la Gerencia General el proyecto de estudio tarifario para el Consejo Directivo.', doc:'Memorando N.° 00554-2024-SUNASS-DRT'},
+   {f:'2024-09-25', a:'Sunass', d:'El Consejo Directivo dispone la difusión del proyecto (publicado en El Peruano el 28/09).', doc:'RCD N.° 00060-2024-SUNASS-CD'},
+   {f:'2024-10-01', a:'Sunass', d:'Remite a la EPS el proyecto de estudio tarifario y la RCD 060.', doc:'Oficio N.° 431-2024-SUNASS-DRT', plazo:'Normativo: 40 DH improrrogables para comentarios (párr. 47.4 RGT) → vence aprox. el 28/11/2024 (cálculo referencial).'},
+   {f:'2024-10-28', a:'Sunass', d:'Se publica la convocatoria a la audiencia pública en El Peruano y en el diario local El Minero. Entre el 29/10 y el 05/11 la oficina de Pasco hace reuniones de socialización.', doc:null, nota:'Las reuniones y la convocatoria no tienen un documento numerado propio; solo constan dentro del informe de la oficina desconcentrada.', alerta:true},
+   {f:'2024-11-08', a:'Sunass', d:'Audiencia pública informativa virtual (Zoom) para Yanacancha, Chaupimarca y Vicco.', doc:'Informe de Especialista N.° 00150-2024-SUNASS-ODS-PAS', nota:'El registro de participantes no está desagregado por sexo. La guía de género de la Sunass recomienda desagregarlo para medir la participación de las mujeres.', alerta:true},
+   {f:'2024-12-05', a:'Sunass', d:'La DRT envía a la Gerencia General el estudio tarifario final.', doc:'Memorando N.° 00743-2024-SUNASS-DRT'},
+   {f:'2024-12-13', a:'Sunass', d:'El Consejo Directivo aprueba el estudio tarifario 2025-2027.', doc:'RCD N.° 00076-2024-SUNASS-CD'},
+   {f:'2024-12-18', a:'Sunass', d:'Notifica la RCD 076 y el estudio tarifario a la EPS.', doc:'Oficio N.° 515-2024-SUNASS-DRT', nota:'El oficio dice 18/12/2024, pero la firma digital es del 20/12/2024. Para contar plazos importa la fecha de firma o de notificación, no la del encabezado.', alerta:true},
+   {f:'2024-12-19', a:'Sunass', d:'La Dirección de Usuarios remite el informe de participación ciudadana a la Gerencia General.', doc:'Memorando N.° 955-2024-SUNASS-DU', nota:'El informe de participación llega al expediente 6 días después de la aprobación: el insumo existía, pero no estaba enlazado a tiempo.', alerta:true}],
+  metr:[['Duración total','108 días calendario (solicitud → RCD)'],['Desde el inicio formal','91 días calendario'],['Documentos enlazados','13 de 14 hitos'],['Etapas','Inicio · evaluación · difusión · aprobación']]},
+ smu:{nombre:'EPSSMU S.A. (Utcubamba)', proc:'Uso excepcional del Fondo de Inversiones', norma:'Art. 89 RGT', exp:'N.° 004-2025-SUNASS-DRT-FI', inicio:'2025-09-12', fin:'2025-10-27',
+  resultado:'Autorizado el uso excepcional por S/ 217 313,20 para enfrentar el déficit hídrico en Bagua Grande, con exoneración de la devolución; la Oficina Desconcentrada de Amazonas verifica el uso (RCD N.° 00126-2025-SUNASS-CD).',
+  hitos:[
+   {f:'2025-09-12', a:'EPS', d:'Solicita el uso excepcional del fondo y la exoneración de la devolución, por el déficit hídrico en Bagua Grande.', doc:'Oficio N.° 421-2025-EPSSMU S.A.-GG'},
+   {f:'2025-10-03', a:'Sunass', d:'La DRT solicita información complementaria de sustento (recibido por la EPS el 03/10).', doc:'Oficio N.° 00556-2025-SUNASS-DRT', plazo:'Desde aquí el plazo de la Sunass se suspende hasta la respuesta.'},
+   {f:'2025-10-14', a:'EPS', d:'Remite el sustento (Informe N.° 732-2025-EPSSMU S.A.-GO).', doc:'Oficio N.° 482-2025-EPSSMU S.A.-GG'},
+   {f:'2025-10-17', a:'Sunass', d:'La DRT emite opinión técnica.', doc:'Informe N.° 00284-2025-SUNASS-DRT'},
+   {f:'2025-10-17', a:'Sunass', d:'La DRT remite el proyecto de resolución a la Gerencia General.', doc:'Memorando N.° 00819-2025-SUNASS-DRT'},
+   {f:'2025-10-27', a:'Sunass', d:'El Consejo Directivo se pronuncia sobre la solicitud.', doc:'RCD N.° 00126-2025-SUNASS-CD'},
+   {f:'2025-10-28', a:'Sunass', d:'Notifica la resolución y el informe a la EPS.', doc:'Oficio N.° 00629-2025-SUNASS-DRT'}],
+  metr:[['Duración total','45 días calendario'],['Días hábiles de la Sunass','24 DH (15 antes y 9 después del requerimiento)'],['Suspensión (EPS)','6 DH'],['Monto decidido','S/ 217 313,20']]}
+};
+function vReales(){
+  const c = REALES[ST.real];
+  $('#app').innerHTML = `<h2>Casos reales reconstruidos</h2>
+  <div class="tabs" style="margin-top:0">${Object.entries(REALES).map(([k,v])=>`<button data-r="${k}" class="${ST.real===k?'on':''}">${v.nombre.split(' (')[0].replace(' S.A.','')}</button>`).join('')}</div>
+  <div class="card" style="border-color:var(--real)"><span class="pill Real">Documentos reales</span> <b>${c.proc}</b> · ${c.norma}<div class="mut">${c.nombre} · Expediente ${c.exp} · ${f(c.inicio)} → ${f(c.fin)}</div>
+  <div class="mets">${c.metr.map(([k,v])=>`<div><span>${k}</span><b style="font-size:15px">${v}</b></div>`).join('')}</div>
+  <div class="note ok"><b>Decisión:</b> ${c.resultado}</div></div>
+  <h3>Ruta documental</h3><div class="tl">${c.hitos.map(h=>`<div class="hi" style="--c:${h.alerta?'var(--media)':h.a==='EPS'?'var(--info)':'var(--real)'}">
+   <div class="d">${f(h.f)} · <span class="tagg">${h.a}</span> ${esc(h.d)}</div>
+   <div class="m">${h.doc?`📄 <span class="doc">${esc(h.doc)}</span>`:'⚠️ <b>sin documento numerado</b>'}${h.plazo?`<br>⏱️ ${esc(h.plazo)}`:''}</div>
+   ${h.nota?`<div class="al" style="border-left-color:var(--media);margin-top:4px"><b>Alerta para revisión</b><div>${esc(h.nota)}</div></div>`:''}</div>`).join('')}</div>
+  <p class="mut">Fechas y números tomados de los documentos públicos del caso (carpeta de referencia del comité). Los plazos calculados son referenciales y no reemplazan el cómputo legal. <a href="https://drive.google.com/drive/folders/1aYzyYCd1Nrj7vnqWwRXY4ixGDUJCqk6y" target="_blank" rel="noopener">Abrir carpeta de casos</a></p>
+  <div class="note i"><b>Qué demuestra:</b> con los tres casos se cubren los tres procesos del desafío. La ruta solicitud → requerimiento → (prórroga) → respuesta → informe → resolución se reconstruye con su documento fuente, se separan los plazos (normativo, interno e individualizado del oficio) y se detectan inconsistencias que hoy se revisan a mano. Prueba el <a href="#lector">lector de oficios</a> con estos documentos.</div>`;
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ ST.real=b.dataset.r; render(); });
+}
+
+// ======================================================= lector de oficios
+const EJEMPLOS = {
+ 'Oficio 156 (Sunass → EPS Tacna)': `OFICIO N° 00156-2026-SUNASS-DRE-SRT\nLima, 7 de agosto de 2026\nSeñora\nMILAGROS DEL PILAR RODRIGUEZ BELLIDO\nGerente General (e)\nEPS TACNA S.A.\nAsunto: Requerimiento de información adicional para la evaluación de solicitud de modificación del programa de inversiones\nReferencia: Oficio N° 1447-2025/300.600/EPS TACNA S.A.\nTengo el agrado de dirigirme a usted en relación con el documento de la referencia, mediante el cual solicita el cambio del programa de inversiones del estudio tarifario vigente de EPS TACNA S.A. [...] Al respecto, se le solicita remitir la información adicional en un plazo de tres (3) días hábiles.`,
+ 'Oficio 1590 (EPS Tacna → Sunass)': `OFICIO N° 1590-2026/300.600/EPS TACNA S.A.\nTacna, 12 de agosto de 2026\nASUNTO: SOLICITO AMPLIACIÓN DE PLAZO\nREF.: OFICIO N° 00156-2026-SUNASS-DRE-SRT\nPor medio del presente me dirijo a usted para saludarlo cordialmente y en atención al documento de la referencia, solicitarle una ampliación de plazo de tres (03) días, con la finalidad de remitir la información adicional para la evaluación de la solicitud de modificación del programa de inversiones.`,
+ 'Oficio 482 (EPSSMU → Sunass)': `OFICIO Nº 482-2025-EPSSMU S.A.-GG\nBagua Grande, 14 de octubre de 2025\nSeñor\nSANDRO HUAMANI ANTONIO\nDirector de la Dirección de Regulación Tarifaria\nASUNTO: Remito información de sustento para solicitud de uso del Fondo de Inversiones y Reservas\nREFERENCIA: Oficio Nº 00556-2025-SUNASS-DRT\nAl respecto, la Gerencia de Operaciones mediante el Informe N° 732-2025-EPSSMU S.A.-GO remite la información solicitada.`
+};
+const MESES = {enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,setiembre:9,septiembre:9,octubre:10,noviembre:11,diciembre:12};
+const PAL = {uno:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,quince:15,veinte:20,treinta:30};
+const RXNUM = /(OFICIO|Oficio|INFORME|Informe|MEMORANDO|Memorando|RESOLUCI[ÓO]N DE CONSEJO DIRECTIVO|Resolución de Consejo Directivo|RCD|CARTA|Carta)\s*N[.°ºo'\s]*\s*(\d{1,5}\s*-\s*20\d{2}\s*[-\/][A-Z0-9ÑÁÉÍÓÚ.\-\/]+(?: [A-Z][A-Z0-9.\-]*){0,2})/g;
+function extraer(t){
+  const out = {}, src = {};
+  const nums = [...t.matchAll(RXNUM)];
+  if(nums.length){ const m0 = nums[0]; out.tipo = m0[1].toUpperCase().replace('RCD','RESOLUCIÓN DE CONSEJO DIRECTIVO'); out.numero = m0[2].replace(/\s*-\s*/g,'-').trim().replace(/[,;]$/,''); if(/\.$/.test(out.numero) && !/S\.A\.$/.test(out.numero)) out.numero = out.numero.slice(0,-1); src.numero = m0[0]; }
+  out.emisor = !out.numero ? '' : /SUNASS/i.test(out.numero) ? 'Sunass' : /EPS/i.test(out.numero) ? 'EPS' : 'Por confirmar';
+  const fm = t.match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+(?:de|del)\s+(20\d{2})/i) || t.match(/(\d{2})\/(\d{2})\/(20\d{2})/);
+  if(fm){ const mes = isNaN(fm[2]) ? MESES[fm[2].toLowerCase()] : +fm[2]; if(mes){ out.fecha = `${fm[3]}-${String(mes).padStart(2,'0')}-${String(fm[1]).padStart(2,'0')}`; src.fecha = fm[0]; } }
+  const pm = t.match(/plazo\s+(?:de|máximo de)?\s*([a-záéíóú]+)?\s*\(?\s*(\d{1,3})?\s*\)?\s*d[ií]as(\s+h[áa]biles|\s+calendario)?/i);
+  if(pm){ const n = pm[2] ? +pm[2] : PAL[(pm[1]||'').toLowerCase()]; if(n){ out.plazo = `${n} días ${pm[3] ? pm[3].trim().toLowerCase() : '(tipo no indicado)'}`; src.plazo = pm[0]; } }
+  const am = t.match(/ASUNTO\s*:?\s*(.+)/i); if(am){ out.asunto = am[1].trim(); src.asunto = am[0]; }
+  out.refs = nums.slice(1).map(m=>m[2].replace(/\s*-\s*/g,'-').trim()).filter((v,i,a)=>v!==out.numero && a.indexOf(v)===i);
+  const low = t.toLowerCase();
+  out.accion = /ampliaci[óo]n de plazo/.test(low) ? 'Solicitud de ampliación de plazo' : /requer|se le solicita|solicita.*informaci[óo]n|remitir la informaci/.test(low) && out.emisor==='Sunass' ? 'Requerimiento de información (suspende el plazo de la Sunass)' : /remit|remito|adjunt/.test(low) ? 'Respuesta / subsanación de la EPS' : /resuelve|autoriza|aprueba/.test(low) ? 'Decisión' : /solicit/.test(low) ? 'Solicitud' : 'Por confirmar';
+  return {out, src};
+}
+function vLector(){
+  const xs = estado(ST.corte).filter(x=>x.abierto);
+  $('#app').innerHTML = `<h2>Lector de oficios</h2>
+  <p class="mut">Pega el texto de un oficio o informe. El lector propone el tipo, número, fecha, plazo, asunto y referencias, y señala de qué parte del texto salió cada dato. <b>Nada se guarda sin validación humana.</b></p>
+  <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.keys(EJEMPLOS).map(k=>`<button class="btn" data-ej="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+  <textarea id="txt" placeholder="Pega aquí el texto del documento…"></textarea>
+  <button class="btn pri" id="ext" style="margin-top:8px">Extraer datos</button>
+  <div id="res"></div>
+  <div class="note dk" style="margin-top:12px;font-size:13px">En el prototipo la extracción usa reglas (patrones de texto). En la propuesta, la IA solo extrae estos mismos campos de documentos sin formato estructurado, con validación humana; no crea requisitos ni fechas.</div>`;
+  document.querySelectorAll('[data-ej]').forEach(b=>b.onclick=()=>{ $('#txt').value = EJEMPLOS[b.dataset.ej]; $('#ext').click(); });
+  $('#ext').onclick = () => {
+    const t = $('#txt').value.trim(); if(!t){ $('#res').innerHTML='<div class="note w">Pega primero un texto.</div>'; return; }
+    const {out, src} = extraer(t);
+    const fld = (k,l,v,s) => `<div class="fld"><label>${l}</label><input class="inp" data-f="${k}" value="${esc(v||'')}" placeholder="No encontrado — completar a mano">${s?`<small>Fuente: «<mark>${esc(s.slice(0,110))}</mark>»</small>`:'<small>⚠️ No se encontró en el texto.</small>'}</div>`;
+    const found = ['numero','fecha','plazo','asunto'].filter(k=>out[k]).length;
+    $('#res').innerHTML = `<div class="card" style="margin-top:12px"><b>Datos propuestos</b> <span class="tagg">${found} de 4 campos clave encontrados</span>
+     ${fld('tipo','Tipo de documento',out.tipo,src.numero)}${fld('numero','Número',out.numero,src.numero)}
+     ${fld('emisor','Emisor',out.emisor,src.numero)}${fld('fecha','Fecha (AAAA-MM-DD)',out.fecha,src.fecha)}
+     ${fld('plazo','Plazo otorgado o solicitado',out.plazo,src.plazo)}${fld('asunto','Asunto',out.asunto,src.asunto)}
+     ${fld('accion','Actuación detectada',out.accion,null)}
+     <div class="fld"><label>Referencias encontradas</label><div>${out.refs.length?out.refs.map(r=>`<span class="doc">${esc(r)}</span>`).join(' '):'<span class="mut">Ninguna</span>'}</div></div>
+     <div class="fld"><label>Vincular al expediente</label><select id="lexp">${xs.map(x=>`<option value="${x.id_expediente}">${x.id_expediente} · ${esc(x.nombre_eps)}</option>`).join('')}</select></div>
+     <label class="toggle"><input type="checkbox" id="chk"> Revisé cada dato contra el documento original</label>
+     <button class="btn pri" id="val" disabled>Validar y vincular</button> <span id="vm" class="mut"></span></div>`;
+    $('#chk').onchange = ev => { $('#val').disabled = !ev.target.checked; };
+    $('#val').onclick = () => {
+      const g = k => (document.querySelector(`[data-f="${k}"]`)||{}).value;
+      ST.links.push({exp:$('#lexp').value, tipo:g('tipo'), numero:g('numero'), fecha:g('fecha'), accion:g('accion')});
+      $('#vm').innerHTML = `Vinculado ✓ · <a href="#sunass" id="ver">ver en ${$('#lexp').value}</a>`;
+      $('#ver').onclick = () => { ST.sel = $('#lexp').value; ST.tab='alertas'; };
+    };
+  };
+}
+
+// ======================================================= mapa
+let MAP;
+// Límites departamentales: juaneladio/peru-geojson (MPL-2.0), simplificados.
+const PE_MAP = {"W":500,"H":732.5,"mnx":-81.32810348723024,"mxy":-0.038605968668117,"K":0.9862856015372314,"s":40.00057118149437,"P":{"AMAZONAS":"M140.8,277L137.4,277.5L136,277L134.2,277.9L131.3,277.3L130.7,271.4L129,265.5L127.1,264.2L125.9,259.5L123.8,256.7L121.2,254.3L118.1,252.5L118.1,251.2L114,245.1L110.8,241.3L108,241.5L107.1,239.2L105.2,236.7L103.2,231.7L104.3,226.7L107.4,222.7L109.3,218.4L111,216.6L110.8,214.4L107.5,210.9L104.3,209.2L103.3,205.6L103.7,202.6L105.4,201.2L106.9,198.5L105.8,196.9L107.6,189.4L105.9,187.9L106.1,184.8L103.4,183.4L105.2,181.9L105.2,179.7L106.1,178.5L106.3,175L105.6,171.8L106.9,170.2L108.4,163.9L110,161.4L109,158.2L110.6,155.9L112,155.8L112.5,152.8L115,150.2L115.4,147.9L114.6,146.1L115.5,144.5L116,140.7L116.9,139.6L117.1,137.2L118.7,134.3L121.6,134.6L122.8,138.8L125.4,137.7L124.5,132.5L133.2,122.1L134,119.9L135.6,118.8L138.9,117.9L140,125.9L140.1,134.8L140.7,136.8L146.4,143.8L146.5,146.8L145,149.6L148.3,153.4L149.4,156.2L149.5,159.6L149.1,162.9L147.7,168.5L148.4,173.4L147.6,177.5L144.9,179.2L144.2,183.6L140.3,187.2L139.4,189L139.4,192.5L140.8,194.8L140.8,196.5L138.2,199.7L138.3,201.7L140.2,202.3L143.3,205L141.6,207L143.4,209.2L143.8,212L143.3,214.9L141.4,214.7L140.4,216L140.5,220L141.7,222.7L140.2,225.9L140.6,231.2L144,232.8L145,235.9L144.4,237.7L147.3,238.8L149.7,241L151.9,238.5L153.6,240.9L155.1,240L157.1,243L159.6,244.1L162,244.3L162.9,247.7L165.5,250.6L164,253.7L162,253.7L160.5,251.6L160,254.7L157.9,257.2L157.5,259.4L155.2,262.6L153.5,262.7L155.7,266.4L149.3,265.5L146.6,262.9L143.4,265.6L141.3,265.1L141.3,268.5L140.7,270.8L142.2,274.2L140.8,277Z","ANCASH":"M158.2,339.7L159.3,342L159.1,343.8L160.5,344.4L161,346.6L164.2,354L165.6,355.1L166.4,357.3L169.3,358.4L171.5,361L179.1,363.9L181.3,366.8L181.6,368.7L180.3,372.9L178.1,371.5L177,368.9L173.3,374.4L172.6,377.2L173.2,379.5L170.9,382.6L168.8,384.4L171.3,388.4L171.9,386.9L174.6,389.3L174.9,391.1L178.1,396.9L177.6,398L178.3,401.9L174.1,403.3L174.5,409.4L172.1,410.7L170.5,409.8L169.8,411.6L167.9,412L166.4,414.6L163.9,417L163.2,420.5L160.8,420.3L158.5,421.2L155.2,424.9L154.4,427.7L151.2,428.3L148,427.6L147.6,424.3L148,421.8L145.5,422.3L145.3,419.6L141.7,421L143.8,415.7L147.2,413.7L143.4,411.3L141,411.3L140.8,415.7L139.3,417.8L140.3,419L140.3,421.3L137.9,421.2L135.8,422.9L134.9,420.2L132.9,418.2L130.9,413.4L129.1,412.3L127.3,406.5L124.8,404.3L124.4,400.3L121.7,393.4L122.4,390.3L120.6,388.7L118.6,384.9L116.9,383.3L116.8,380.7L115.6,377.3L116.3,376.3L114.4,374.9L114.5,372.1L112.6,371.7L111.2,369.6L112.1,366.6L111.2,365.7L108.7,365.3L109.2,363.1L106.7,361.6L105.9,357.2L108,356.3L108.1,352.8L109,350.2L110.9,348.6L113.6,347.9L117.3,345.4L121.6,344.8L123.7,342.5L122.7,340.7L124.4,338.6L125.8,335.6L125.9,333.2L126.7,330.9L130.6,327.4L133.9,326.3L135.3,321.5L138.8,321.2L142.4,321.4L145.2,320.5L145.6,322.7L146.9,324.7L148.8,326.2L152.6,331.9L153.4,335.3L155,337.7L158.2,339.7Z","APURIMAC":"M349.4,584.9L345.2,585.9L342.6,585.2L339.4,585.5L336.9,584.5L335.3,586.6L334.6,588.9L333.9,586.9L330.3,585.8L328.2,584L324.4,586.1L322.5,585.4L321,586.7L318.5,586.8L317.5,587.7L314.7,586.6L313.2,587.1L312.6,589.1L309.4,592.2L306.3,589.5L306,586L308.4,584.5L307.5,581.7L308.4,581L307.5,578.1L306.1,576.8L308.4,569.2L304.5,562L304.2,559.5L302.7,555.7L301.8,555.1L301,552.4L299.1,549L302.1,547.9L299.2,544.7L297.3,544.1L296.4,538.8L295.1,534.4L296.7,530.6L296.1,529.9L297.1,526.5L298.7,525.3L299.9,529.2L303.2,530.4L306,532.1L309.6,535.7L312.6,536.3L314.9,535.9L319.3,537.5L320.2,535.2L324.5,536.4L328,535.5L329.7,534.1L332.7,534.1L333,535.1L336.7,535.5L338.6,537.8L342.1,539L342.9,540.1L345.8,540.5L351.4,542.7L352.2,544.8L356.2,546.6L358.9,546.7L362.7,549.8L364.9,554.7L365.8,555.7L366,559L365.3,561.5L365.8,563.6L364.3,565.4L364.8,566.6L360.6,571L358.6,572.4L358.2,574.6L355.5,576.1L353.9,575.9L352.5,577.7L351.1,577.6L348.2,580.5L349.8,582.7L349.4,584.9Z","AREQUIPA":"M246.8,616.2L247.7,615.8L249.5,611.7L250.9,610.4L252,606.7L254.8,604.5L256.9,604L259,602.4L260.8,603.9L265.2,604.4L267.3,604.1L271.3,605.5L273.4,605.7L273.8,608.5L273,610.8L276.9,612.8L276.2,614.1L277.3,617.6L281.5,618.1L283.1,615.6L285.4,614.1L287.6,616.7L285.8,622.1L286.4,623.7L291.2,618.1L294.3,615.5L294,612.7L294.6,611.5L296.7,611.4L298.6,613.9L301.6,616L302.9,615.1L306.6,614.8L311.1,612.7L313.1,614.4L316.9,614.2L317.3,610.3L318.9,609.9L321.7,610.7L324,607.4L324.2,605.9L326.7,603.8L328.4,601L329.1,596.7L327.3,594.5L328.5,591.1L330.8,589.1L334.6,588.9L335.3,586.6L336.9,584.5L339.4,585.5L342.6,585.2L345.2,585.9L349.4,584.9L348.8,587L349.4,589.5L352,591.5L355.6,591.8L358.1,590.6L362.3,589.6L362.9,591.7L366.2,593.5L366.7,590.9L366.4,586.2L368.5,583.8L370.3,585.9L369.6,587.6L371,590.1L372.3,590.1L373.8,594L376,594.3L378,596.1L377.2,598.9L375.8,601.2L381.1,602.1L382.4,604L384.3,603.5L385,600.9L387.3,601.6L388.3,600.8L387.5,597.5L390.5,598.4L392.8,601.6L395,603.3L397.2,601.5L399.3,601.3L401.8,603.3L400.3,605L401.1,606.8L399.5,608.3L400.9,610L401.5,613L400.6,615.4L404.6,616.4L405.9,614.7L407.7,616.7L406.9,618L407.1,621L410.7,624.2L411.4,627L410,629.9L413.6,635.4L414.6,637.6L414.9,640.6L413.1,640.7L412.4,642.2L413.2,648.1L409.2,650.8L408,650.9L408.4,655L409.3,656.9L407.8,658.3L404.4,656.8L402,657.5L397.8,657.1L397.8,660.5L396.5,663.1L396.1,667.5L394.5,668.6L392.9,667.3L390.7,668.1L389.9,670.7L390.1,673.1L392.3,679.3L394.1,679.3L395.5,682.2L390.1,688.5L388.1,689.9L380.2,686.9L375.4,685.8L373.6,684.8L371.1,682L366.5,679.2L365,679.3L359.7,674.6L356.6,673.5L356.4,671.6L353.8,669L350.4,666.6L346.6,665.6L340,664.6L337.6,663.6L331.9,659.3L329.1,659.2L326.5,658L322.3,655.3L319.7,655L316.5,653.7L316.2,652L310.8,649.7L304.1,647.7L301,647.3L299.8,646.3L294.3,643.9L293.5,642.8L287.8,639.2L287,636.6L282.5,634.5L279.6,633.6L278.3,632.1L276.2,632.4L273.6,631.6L271.8,630.2L270.8,627.5L263,624.6L259.5,622.5L256.3,621.2L253.2,618.9L249.4,616.9L246.8,616.2ZM400.1,653.9L403.4,654.8L403.7,652.5L399.7,652.7L400.1,653.9Z","AYACUCHO":"M275.5,485.4L276.4,487.7L278.4,488L281.7,491L284.3,491.8L285.2,489.9L289.9,488.2L290.5,491.9L293.6,494.7L295.9,499.7L297,503L299,504.8L299.9,504.1L303.9,509.1L305.3,512.2L307.9,514.4L308,518.1L309.7,519.8L310.9,522.8L311.9,523.8L314.8,530.4L317.2,533.3L320.2,535.2L319.3,537.5L314.9,535.9L312.6,536.3L309.6,535.7L306,532.1L303.2,530.4L299.9,529.2L298.7,525.3L297.1,526.5L296.1,529.9L296.7,530.6L295.1,534.4L296.4,538.8L297.3,544.1L299.2,544.7L302.1,547.9L299.1,549L301,552.4L301.8,555.1L302.7,555.7L304.2,559.5L304.5,562L308.4,569.2L306.1,576.8L307.5,578.1L308.4,581L307.5,581.7L308.4,584.5L306,586L306.3,589.5L309.4,592.2L312.6,589.1L313.2,587.1L314.7,586.6L317.5,587.7L318.5,586.8L321,586.7L322.5,585.4L324.4,586.1L328.2,584L330.3,585.8L333.9,586.9L334.6,588.9L330.8,589.1L328.5,591.1L327.3,594.5L329.1,596.7L328.4,601L326.7,603.8L324.2,605.9L324,607.4L321.7,610.7L318.9,609.9L317.3,610.3L316.9,614.2L313.1,614.4L311.1,612.7L306.6,614.8L302.9,615.1L301.6,616L298.6,613.9L296.7,611.4L294.6,611.5L294,612.7L294.3,615.5L291.2,618.1L286.4,623.7L285.8,622.1L287.6,616.7L285.4,614.1L283.1,615.6L281.5,618.1L277.3,617.6L276.2,614.1L276.9,612.8L273,610.8L273.8,608.5L273.4,605.7L271.3,605.5L267.3,604.1L265.2,604.4L260.8,603.9L259,602.4L262.9,600.3L262.9,594.8L261.7,592L259.7,592.2L259.3,589.3L257.4,588.6L255.7,586.8L255.5,582.9L253.8,580.3L251.3,582.7L247.3,583.4L246.9,579.5L245.8,577.9L245.7,575.8L244.2,575.1L246,571L248.1,569.6L246.1,567.1L247.3,563.6L248.5,561.3L251.9,562.3L255.9,561.4L258.7,562.1L258.2,559.1L258.8,557.6L258.1,555.6L259.1,551.7L258.5,550.6L259.3,547.8L258.3,544.4L258.7,542.7L257.6,540.4L255.1,537.7L253.5,537.1L253.7,534.3L254.8,532.9L259,532.1L261.5,533L263.7,529.4L266.6,525.9L267.6,526.4L271,526.1L272.5,524.8L273,521.2L273.9,519.6L275.5,519.5L276.9,520.8L278.4,519.5L277.4,515.9L276.2,515.6L276.1,511.9L277.6,511.5L277.7,508.8L275.3,507L276.2,505.7L275.7,503.8L272.7,498.1L272.4,496.3L269.2,496.5L266.2,491.8L267.3,490L273.9,489.2L273.8,486.2L275.5,485.4ZM299.4,609.1L299.4,610.8L301.5,611.8L303.3,610.1L299.4,609.1Z","CAJAMARCA":"M79.1,279.5L80.1,278.5L79.6,274.5L81.5,272.8L87.1,269.5L86.3,266.5L83.4,266.3L82.8,265.3L80.2,265.5L77.4,260.4L75.9,260.1L74.8,257.6L75.2,256.5L74,254.3L75.2,250.9L77.9,250.6L79.2,249L81.9,247.5L81.1,244.3L83,240.7L81.4,238.6L75.3,237.3L78.7,234.2L76.5,230.1L76,228.4L77,222.7L76.1,219.9L81.1,219.2L80.1,216.8L78.9,211.1L77.7,210L78.1,207.8L76.9,206.1L80.2,202.9L82.2,198.5L83.6,197.1L88.9,197.3L91.4,199L92.9,194.3L96,194.1L96.1,190.8L95.3,190.1L96.5,187L98.2,184.7L99.6,184L103.4,183.4L106.1,184.8L105.9,187.9L107.6,189.4L105.8,196.9L106.9,198.5L105.4,201.2L103.7,202.6L103.3,205.6L104.3,209.2L107.5,210.9L110.8,214.4L111,216.6L109.3,218.4L107.4,222.7L104.3,226.7L103.2,231.7L105.2,236.7L107.1,239.2L108,241.5L110.8,241.3L114,245.1L118.1,251.2L118.1,252.5L121.2,254.3L123.8,256.7L125.9,259.5L127.1,264.2L129,265.5L130.7,271.4L131.3,277.3L135.3,285.1L136,287.3L138,290.9L138.7,294.2L140.3,295.2L141.5,297.1L137.4,299L136.4,301.9L131.4,305.6L128.1,306.3L126.7,304.6L122.4,308.8L120.6,308.6L119.4,306.3L116.2,303.7L117.2,301.4L117.1,298.5L114.9,297.9L111.9,300.7L106.7,300.4L105.7,299.6L106.5,296.3L105.2,295L101.3,294.5L98.1,296L96.3,297.8L96,300L94,302.4L93.4,304.8L92.2,304.9L90.2,302.5L89.3,297.4L85.8,296.1L84.4,294.3L81.7,293.7L80.3,292.4L78.2,291.9L80.7,289.5L81.3,286.2L79.8,284.3L79.1,279.5Z","CALLAO":"M163.4,471.6L165.8,471.3L167.2,474.5L166.1,476.7L167.5,479.9L166.4,481.6L164.8,481.1L165.5,477.5L164.6,473.4L163.4,471.6Z","CUSCO":"M349.4,584.9L349.8,582.7L348.2,580.5L351.1,577.6L352.5,577.7L353.9,575.9L355.5,576.1L358.2,574.6L358.6,572.4L360.6,571L364.8,566.6L364.3,565.4L365.8,563.6L365.3,561.5L366,559L365.8,555.7L364.9,554.7L362.7,549.8L358.9,546.7L356.2,546.6L352.2,544.8L351.4,542.7L345.8,540.5L342.9,540.1L342.1,539L338.6,537.8L336.7,535.5L333,535.1L332.7,534.1L329.7,534.1L328,535.5L324.5,536.4L320.2,535.2L317.2,533.3L314.8,530.4L311.9,523.8L310.9,522.8L309.7,519.8L308,518.1L307.9,514.4L305.3,512.2L303.9,509.1L299.9,504.1L299,504.8L297,503L295.9,499.7L293.6,494.7L290.5,491.9L289.9,488.2L292.1,487.5L295.3,488L296.9,487.3L299.5,489.1L303.4,493.6L305.3,493.5L305.9,489.5L310,487.3L311,484.9L314.3,483.9L312.5,481.1L312.9,479.3L311.3,478L311.2,476.2L309.2,473.6L305.8,471.9L305.9,467.8L304.6,464.9L306.5,462.1L310.8,459.7L309.6,457.3L312,453.8L315.5,450.9L318.4,451L320.5,450.1L323.1,450.2L327.5,449L329,446.4L329.8,449L331,449.7L330.5,451.7L332.6,452.8L336.7,453.8L338.9,452.4L340.1,453.7L343.9,455.6L346.9,455.9L349.1,454L353.1,451.8L355.9,450.7L358.6,452.3L358.2,453.9L356.5,455.8L355.6,462.3L351.1,466.8L353.4,469.9L352.6,471.5L354.9,472.7L354.3,474.1L354.7,477.2L356.8,477.5L357.8,478.7L357.4,480.6L361.2,480.9L364.3,481.9L364.6,484.2L363.8,488L366.7,489.1L369.1,491.3L369,494.4L365.6,496.1L365.2,498.9L366.8,499.5L368.7,501.7L369.7,504.7L368.9,505.8L372.7,507.7L375.5,508.3L378,510.3L380,508L383.8,506.5L385.7,506.8L389.7,511.5L391.1,514.2L393.5,513.8L395.6,516.1L398,517.3L400.6,517.8L400.8,522.2L402.7,527.8L405.8,529.2L408.5,525.2L410.6,522.9L413.7,521.1L417,522.8L420.9,522L423.7,522.6L425.2,524.6L428.6,524.9L431.6,526.2L430.3,528.8L431.4,531L431.1,533.3L429.5,534.2L429.1,536.4L425.8,539.5L425.5,541.4L422.6,542.8L421.1,544.7L418.7,545L417.9,548L419.3,550.6L418.5,551.6L416.6,551L414.1,552.8L414.1,556L412.9,559.5L415.5,561.3L415,563.4L412.7,565.2L411.4,567.6L412.2,569.3L410.9,571.6L408.9,572.9L408,574.7L408.9,576.3L407.6,578.7L407.4,581.4L403,585.1L405.4,588.6L406.9,588.1L408.4,589L407.7,591.6L408.1,596.3L407.3,597.3L408.4,605.5L408.9,607.1L408,608.4L409.3,610.1L407,612.2L405.9,614.7L404.6,616.4L400.6,615.4L401.5,613L400.9,610L399.5,608.3L401.1,606.8L400.3,605L401.8,603.3L399.3,601.3L397.2,601.5L395,603.3L392.8,601.6L390.5,598.4L387.5,597.5L388.3,600.8L387.3,601.6L385,600.9L384.3,603.5L382.4,604L381.1,602.1L375.8,601.2L377.2,598.9L378,596.1L376,594.3L373.8,594L372.3,590.1L371,590.1L369.6,587.6L370.3,585.9L368.5,583.8L366.4,586.2L366.7,590.9L366.2,593.5L362.9,591.7L362.3,589.6L358.1,590.6L355.6,591.8L352,591.5L349.4,589.5L348.8,587L349.4,584.9ZM397.8,577.8L400.8,579.4L401.3,578.5L397.7,576L397.8,577.8Z","HUANCAVELICA":"M247.3,563.6L245.4,559.8L243.1,561.4L239.5,560.2L240.5,558.7L236.5,559.1L232.5,555L228.1,554L227.4,552.1L228.9,551.2L228.3,549.7L229.3,546.3L230.5,544.5L229.4,543.1L230.8,539.5L231.3,535.7L229.8,533.1L228.4,534.7L226.6,534.6L222.5,536.1L221.6,535.1L217.9,534.5L218.5,532.2L221.8,530L221.8,525.9L222.3,524.4L221.3,522.9L222.2,521.5L224.9,520.7L225.4,517.1L224.6,515.1L225.5,513.1L228.7,511.4L229.6,509.5L226.9,507.1L227.9,505.7L226.8,504.1L228.4,503.3L230.3,504.4L233.2,503.6L235.4,500L238.7,497.2L241.2,497L241.2,494.3L244.1,492.1L246.8,487.9L247.7,485.3L246.7,480.9L247.8,478.9L252.4,479.4L256.1,481.3L259.6,480.1L260.8,480.8L263.1,478.3L264.5,477.9L271.1,479.8L272.6,482.2L275.2,484.4L275.5,485.4L273.8,486.2L273.9,489.2L267.3,490L266.2,491.8L269.2,496.5L272.4,496.3L272.7,498.1L275.7,503.8L276.2,505.7L275.3,507L277.7,508.8L277.6,511.5L276.1,511.9L276.2,515.6L277.4,515.9L278.4,519.5L276.9,520.8L275.5,519.5L273.9,519.6L273,521.2L272.5,524.8L271,526.1L267.6,526.4L266.6,525.9L263.7,529.4L261.5,533L259,532.1L254.8,532.9L253.7,534.3L253.5,537.1L255.1,537.7L257.6,540.4L258.7,542.7L258.3,544.4L259.3,547.8L258.5,550.6L259.1,551.7L258.1,555.6L258.8,557.6L258.2,559.1L258.7,562.1L255.9,561.4L251.9,562.3L248.5,561.3L247.3,563.6Z","HUANUCO":"M158.2,339.7L160.3,337.2L162.7,337.9L165.5,336.1L167.2,337.8L167.1,339.1L168.8,340.6L174.1,341.3L176.8,340.3L177.4,339.1L182.7,339.8L185.6,338.9L188.8,338.8L191.8,341.3L192.7,338L193.8,336.2L197,335.6L197.4,339.4L199.2,341.6L199.7,344.7L201.1,350.3L203.6,348.7L205.6,344.8L205.1,337.1L206.8,331.9L210.8,331.3L212.3,334.5L211.6,336.5L211.5,342.1L211,343.9L212.3,347.1L213.3,349.7L213.5,353.6L215.2,357.3L215.1,359.3L217.8,363.3L218.3,366L220.8,369.4L223.2,374.3L227.5,374.5L230.2,373.6L231.8,370.3L236.7,370.3L238.5,370.9L239.3,369.3L241.4,367.7L241.3,364.8L240.3,362.7L242.5,361.7L243.7,360L244,357.3L245.9,355.4L247.9,354.6L250.5,356.5L252.3,355.7L252,352.8L255.6,348.7L255.7,344.9L257.6,343.7L264.7,340.4L267.5,341.8L268.4,348.4L268.1,349.5L265.1,351.3L263.7,355.2L263.4,360.4L262.4,362.2L263.8,363.2L263.9,364.8L265.9,370.6L262.5,374.2L262.4,375.6L260.4,377.3L259.5,379.4L260.1,381.4L257.3,385.9L257.4,387.7L255.6,388.4L253.7,387.9L251.9,388.9L249.7,392L247.3,391.2L245.4,392.3L243.3,392.1L240.2,389.9L237.7,389.8L238.8,392.5L238.3,393.3L235.1,393.3L234,395L230.9,397.4L228,397.8L226.4,396.6L225.6,399.4L223,400.3L221.9,403.8L221.9,406.7L218.7,408.6L216.5,408.8L215.9,410.5L213.2,412.7L213.2,414.7L211.2,417.6L207.9,417.1L207.1,415.8L205.1,415.7L201.4,413.5L199.5,413.3L198,414.7L197,409.9L191.6,412L190.8,413.6L184.7,415.1L182.7,416.2L181.6,417.9L179.8,417.1L178.3,414.2L176.4,413.6L174.5,409.4L174.1,403.3L178.3,401.9L177.6,398L178.1,396.9L174.9,391.1L174.6,389.3L171.9,386.9L171.3,388.4L168.8,384.4L170.9,382.6L173.2,379.5L172.6,377.2L173.3,374.4L177,368.9L178.1,371.5L180.3,372.9L181.6,368.7L181.3,366.8L179.1,363.9L171.5,361L169.3,358.4L166.4,357.3L165.6,355.1L164.2,354L161,346.6L160.5,344.4L159.1,343.8L159.3,342L158.2,339.7Z","ICA":"M259,602.4L256.9,604L254.8,604.5L252,606.7L250.9,610.4L249.5,611.7L247.7,615.8L246.8,616.2L246.4,615.4L242.3,613.2L243,610.8L240.6,609.6L241.1,607.7L238.8,605.2L235.1,604.1L232.2,598.5L229.9,597.1L229.8,595.2L227,593.2L222.8,591.2L218.7,588.4L215.9,587.1L213.5,584.8L212.9,581.2L211.2,579.5L211.3,577.3L208.7,575.4L207.6,573.9L205,572.6L205.9,570.2L204.5,567.6L201.1,564.4L198.8,564.9L199.7,559.1L199.1,555.2L197.2,555.5L194.6,554.8L195.6,550.8L198.5,550.2L198.3,552L199.9,553.1L202.4,544.1L202.8,541.1L202.7,535.4L200.5,531.4L202,530.7L204.1,526.2L209.7,521.9L212.7,518.1L218,520.9L219.6,519.2L221,520L223.2,519.4L225.4,517.1L224.9,520.7L222.2,521.5L221.3,522.9L222.3,524.4L221.8,525.9L221.8,530L218.5,532.2L217.9,534.5L221.6,535.1L222.5,536.1L226.6,534.6L228.4,534.7L229.8,533.1L231.3,535.7L230.8,539.5L229.4,543.1L230.5,544.5L229.3,546.3L228.3,549.7L228.9,551.2L227.4,552.1L228.1,554L232.5,555L236.5,559.1L240.5,558.7L239.5,560.2L243.1,561.4L245.4,559.8L247.3,563.6L246.1,567.1L248.1,569.6L246,571L244.2,575.1L245.7,575.8L245.8,577.9L246.9,579.5L247.3,583.4L251.3,582.7L253.8,580.3L255.5,582.9L255.7,586.8L257.4,588.6L259.3,589.3L259.7,592.2L261.7,592L262.9,594.8L262.9,600.3L259,602.4Z","JUNIN":"M266.5,435L269.1,436.5L269.4,438.3L271.5,438.7L274.4,440.7L279,439.2L281.2,439.2L285.5,437.9L288.9,438.2L289.9,441.3L290,443.3L294.6,444.3L294.4,440L294.9,436.7L296.1,435.3L296.4,430.5L298.7,427.9L301.1,429.4L304.5,432.3L306.5,432.9L306,436.8L307.2,440.4L309.5,441.1L310.8,447.5L310.4,450.6L309.5,451.2L312,453.8L309.6,457.3L310.8,459.7L306.5,462.1L304.6,464.9L305.9,467.8L305.8,471.9L309.2,473.6L311.2,476.2L311.3,478L312.9,479.3L312.5,481.1L314.3,483.9L311,484.9L310,487.3L305.9,489.5L305.3,493.5L303.4,493.6L300.6,489.2L296.9,487.3L295.3,488L292.1,487.5L289.9,488.2L285.2,489.9L284.3,491.8L281.7,491L278.4,488L276.4,487.7L275.5,485.4L275.2,484.4L272.6,482.2L271.1,479.8L264.5,477.9L263.1,478.3L260.8,480.8L259.6,480.1L256.1,481.3L252.4,479.4L247.8,478.9L246.7,480.9L247.7,485.3L246.8,487.9L244.1,492.1L241.2,494.3L241.2,497L238.7,497.2L235.4,500L233.2,503.6L230.3,504.4L228.4,503.3L226.8,504.1L227.1,501L228.5,499.2L227.7,496.7L227.4,491.9L223.5,486.2L224.5,483L222.3,480.2L219.4,480.8L217.1,479.1L213.1,477.8L209.6,477.8L208.1,476.4L208.2,474.2L204.8,469.7L202.2,467.6L202.1,464.8L202.8,462.2L201.4,461L198.9,462.1L195.5,458.7L195.2,456.2L193.2,452.3L191.4,450.2L190.8,446L189.8,443.1L190.8,442L194.5,441.5L197.7,442.1L198.1,443.8L199.8,444.4L200.7,440.9L199.2,435.4L200.4,435.8L200.9,436.8L203.2,440.2L205.7,442.8L209,441.9L209.7,440.3L207.4,437.5L205.4,437L206.6,434.7L208.4,433.6L210.5,431.3L213.3,433.8L215.8,433.2L216.6,433.9L218.6,431.4L220.8,430.8L222.3,431.8L226.4,430.9L227,428.3L230.3,428.7L231.5,429.9L230.7,432.5L231.3,434.5L233.6,432.7L237.1,433L239.3,431.5L240,429.1L242.1,427.1L244.9,427.7L246.7,425.1L249,425.5L250.5,428.3L251.4,427.8L253.9,429.2L256.3,429.7L257.9,431.7L259.1,431.5L261.2,432.8L263.5,433.1L264.9,434.6L266.5,435Z","LA LIBERTAD":"M105.9,357.2L105.6,355L101.3,349.4L102.2,346.9L102,343.8L100.6,341.2L94.4,335.9L95.9,333.6L93.5,330.2L92.4,327L87.3,322.3L79.7,315.5L77,312.1L76.4,310L73.5,306.9L74.7,306.2L74.1,304.3L70.5,299.3L68.6,295L69.4,294.1L67.8,289.1L64.6,285.5L72.3,277.3L73.9,276.3L76,276.7L79.1,279.5L79.8,284.3L81.3,286.2L80.7,289.5L78.2,291.9L80.3,292.4L81.7,293.7L84.4,294.3L85.8,296.1L89.3,297.4L90.2,302.5L92.2,304.9L93.4,304.8L94,302.4L96,300L96.3,297.8L98.1,296L101.3,294.5L105.2,295L106.5,296.3L105.7,299.6L106.7,300.4L111.9,300.7L114.9,297.9L117.1,298.5L117.2,301.4L116.2,303.7L118.3,306.4L120.6,308.6L122.4,308.8L126.7,304.6L128.1,306.3L131.4,305.6L136.4,301.9L137.4,299L141.5,297.1L140.3,295.2L138.7,294.2L138,290.9L136,287.3L135.3,285.1L131.3,277.3L134.2,277.9L136,277L137.4,277.5L140.8,277L142.6,282.8L145.4,284.4L146.9,287.2L145.2,288.1L146,291.3L145.7,292.8L146.7,295.9L150,298.7L149.6,301.8L151.6,306.4L149.9,308.8L151.8,310.6L153.3,311L154.7,314.6L155.9,314.8L154.7,318.1L155.5,320.7L159.2,320.9L161.4,319L164.8,319.7L166.1,319.5L170,320.6L171.3,322.9L174.4,325.3L173.7,327.2L174.6,329.8L174.2,331.5L171.7,334.3L167.4,334.7L165.5,336.1L162.7,337.9L160.3,337.2L158.2,339.7L155,337.7L153.4,335.3L152.6,331.9L148.8,326.2L146.9,324.7L145.6,322.7L145.2,320.5L142.4,321.4L138.8,321.2L135.3,321.5L133.9,326.3L130.6,327.4L126.7,330.9L125.9,333.2L125.8,335.6L124.4,338.6L122.7,340.7L123.7,342.5L121.6,344.8L117.3,345.4L113.6,347.9L110.9,348.6L109,350.2L108.1,352.8L108,356.3L105.9,357.2Z","LAMBAYEQUE":"M27.7,253.3L37.6,238.7L39.5,236.4L44.5,234.2L47.2,234L52.6,228.5L53.6,221.7L54.5,219.1L56.2,218.1L58.2,219.7L57.7,221L59,224.3L60.8,224.3L63.6,228L62.8,232L64.9,232.3L66.9,231.6L67.1,234L68.2,236L72.2,235.1L75.3,237.3L81.4,238.6L83,240.7L81.1,244.3L81.9,247.5L79.2,249L77.9,250.6L75.2,250.9L74,254.3L75.2,256.5L74.8,257.6L75.9,260.1L77.4,260.4L80.2,265.5L82.8,265.3L83.4,266.3L86.3,266.5L87.1,269.5L81.5,272.8L79.6,274.5L80.1,278.5L79.1,279.5L76,276.7L73.9,276.3L72.3,277.3L64.6,285.5L64.9,283.5L62.7,280.8L55.1,273.4L54.8,271.5L52.9,268.3L49.4,265.5L45.4,262.7L41,260.2L27.7,253.3Z","LIMA":"M174.5,409.4L176.4,413.6L178.3,414.2L179.8,417.1L181.6,417.9L182.5,422.2L184.3,424.3L184.2,426L185.2,429.8L187.3,433.1L187.9,437.1L187.3,438.9L189.2,439.9L190.8,442L189.8,443.1L190.8,446L191.4,450.2L193.2,452.3L195.2,456.2L195.5,458.7L198.9,462.1L201.4,461L202.8,462.2L202.1,464.8L202.2,467.6L204.8,469.7L208.2,474.2L208.1,476.4L209.6,477.8L213.1,477.8L217.1,479.1L219.4,480.8L222.3,480.2L224.5,483L223.5,486.2L227.4,491.9L227.7,496.7L228.5,499.2L227.1,501L226.8,504.1L227.9,505.7L226.9,507.1L229.6,509.5L228.7,511.4L225.5,513.1L224.6,515.1L225.4,517.1L223.2,519.4L221,520L219.6,519.2L218,520.9L212.7,518.1L209.7,521.9L204.1,526.2L202,530.7L200.5,531.4L193.1,522.1L190.9,519.7L189.9,516.5L190.2,515.5L189.3,512L185.1,508.2L183.7,503.6L180.7,500L178.7,498.8L179.6,496L179.5,494.2L177.2,491.2L173.3,488.5L169.3,486.6L169.5,483.8L166.4,481.6L167.5,479.9L166.1,476.7L167.2,474.5L165.8,471.3L163.4,471.6L164.1,468L162.2,464L159.7,462L158.7,459L156.1,456.6L151.1,453.5L145.4,450.6L145.4,447L147.4,445.7L145.8,440.6L144.6,439L144.8,436.3L141.2,431.2L141.4,430.2L138.8,426.5L135.8,422.9L137.9,421.2L140.3,421.3L140.3,419L139.3,417.8L140.8,415.7L141,411.3L143.4,411.3L147.2,413.7L143.8,415.7L141.7,421L145.3,419.6L145.5,422.3L148,421.8L147.6,424.3L148,427.6L151.2,428.3L154.4,427.7L155.2,424.9L158.5,421.2L160.8,420.3L163.2,420.5L163.9,417L166.4,414.6L167.9,412L169.8,411.6L170.5,409.8L172.1,410.7L174.5,409.4Z","LORETO":"M289.8,299.8L287.8,297.9L287.5,296.4L283.6,294.3L282,292.8L278.9,292.2L276.6,292.5L270.9,290.4L269.3,289.1L268,290.2L266.2,294.9L264.8,295.9L263.7,298.5L263.7,301L266.6,305.2L266.1,306.4L267.1,308.4L268.8,309.5L266.6,311.1L264.3,316.1L260.4,317.7L258.7,319.9L253.7,321.7L250.4,317.2L248.3,316.5L244,317.6L242.4,319.1L241.2,323.5L240,324.7L238.3,323.5L234.8,324L232.7,325.1L231.1,328.5L229.8,330L229.8,332.4L232.5,334.2L232.3,335.9L228.1,337.1L226,334.9L224.1,334.9L221.8,336L221.4,338L218.9,338.2L218.9,340.4L216.8,344.6L214.5,344.9L212.3,347.1L211,343.9L211.5,342.1L211.6,336.5L212.3,334.5L210.8,331.3L212.8,330.9L213.6,328.6L212.5,325.9L212.2,322.4L213.5,321.3L216.3,320.8L216.9,317.4L215.8,315.3L211.5,316.9L208.5,310.2L206.2,307.4L206.6,300.9L203.6,298.2L201.7,294.6L202.5,291.8L201.8,290.9L203.6,289.2L204.5,286.6L207.8,284.9L209.8,281.6L209.8,278.3L208.2,276.2L209.8,274.2L208.2,270.9L211.6,270L216.4,270.4L219.3,272.6L222.1,273.2L223.3,271.5L224.7,272.2L229.5,269.9L229.9,264.1L229.6,258.1L228,252.4L230.3,249.1L230.4,246.6L228.9,245.1L228.6,242.3L227.1,238.6L225.4,239.4L224.8,241.7L222.8,242.3L221.4,244L217.5,242.5L216.7,244L212.9,243.9L211.6,242.3L208.9,242.4L205.2,245.5L201.4,245.1L199.4,242.6L197.6,241.9L195.5,237.4L193.9,236.5L188.6,239.4L185,238.6L180.7,238.6L180.7,236.6L177.9,232.9L177.2,228.3L175.2,228.4L172.3,226.7L170.9,225.1L169.1,225.4L161.6,222.3L157.4,222.6L156.2,221.2L154.6,222L152.5,221.8L150.3,217.1L148.7,215.5L147.8,216.9L144.3,214.8L143.8,212L143.4,209.2L141.6,207L143.3,205L140.2,202.3L138.3,201.7L138.2,199.7L140.8,196.5L140.8,194.8L139.4,192.5L139.4,189L140.3,187.2L144.2,183.6L144.9,179.2L147.6,177.5L148.4,173.4L147.7,168.5L149.1,162.9L149.5,159.6L149.4,156.2L148.3,153.4L145,149.6L146.5,146.8L146.4,143.8L140.7,136.8L140.1,134.8L140,125.9L138.9,117.9L164.6,109.2L185.3,102L208.4,83.6L226.7,60.3L228.4,57.8L233.7,38.5L234.4,35.6L237,37.4L241.1,37.3L240.9,33.1L238.9,27.9L240.4,24.3L240.7,20.5L238.7,18.4L237.3,18.2L234.4,15.8L231.4,11.2L230.6,7.9L228.7,5.7L225.6,6.1L225.6,3L227.4,3.7L229.7,3.2L233.7,5.3L237.6,4.7L239.4,3.6L242.4,0L246.6,1.8L249,4.3L250.7,4.6L252.3,7.2L255.6,7.8L257,6.1L259,7.4L260.3,10.2L260.3,12L262.7,13.4L266.4,14.3L268.2,17.1L272.5,18.6L274.7,22.9L274.4,24.6L278.5,32.3L278.1,34.5L278.6,37.8L280.3,38.8L282.5,38.7L285.4,40.4L287.3,40.2L288.5,41.9L291.2,43.7L292.5,43.3L294.7,47.7L301.7,48L304.1,48.9L304.4,51.1L307.6,55.9L309.7,59.3L308.8,63.2L307.4,66L308.8,67.7L310.4,67.9L311.8,70.1L313.4,69.4L316.5,69.8L320.5,69L322.6,72.8L324.1,73.4L323.9,79.1L324.8,80.1L323.4,85.8L321.9,87.4L323.9,89.8L325.9,91.1L325.9,92.7L330,92.2L330.3,94.1L332.9,95.8L334.4,95.9L337.7,93.9L340.7,94.7L344.5,93.1L347.5,95.5L349.6,95.3L353,96.7L353.5,98L356.5,97.2L357.8,95.7L359.9,96.3L362.2,95.1L366.1,91.9L367.6,93.2L369.5,92.7L370.9,90.8L372.6,90.9L374.6,86.1L375.9,86.6L378.2,84.1L379.5,87.6L381.3,86.5L383.6,87.7L389.2,89.3L392.8,94L395,93.4L395.5,92.2L398.3,92L400,93.6L402.2,89.9L405.4,89.3L407.5,86.8L410.3,88.6L412.2,87.3L413.9,90.1L416.2,90.2L417.3,91.6L420.6,92.6L422.2,94.4L421.7,97.1L423.3,97.8L428.2,96.7L429.7,99.3L432.8,98L433.7,101.6L436.1,100.4L437.8,101.4L438.3,104.2L442.8,104.8L444.3,105.8L444.5,108.8L441.4,114.1L427.1,137L418.9,150.1L422.5,152.1L424.3,151.7L427.3,153.5L433.3,150.4L436,152L437.2,154.1L439.1,154.8L440,157.2L442.8,160.8L444.6,161.9L445.6,163.8L448.7,166.8L448.9,169.6L447.9,171.8L446.2,172.6L444.1,171.4L443.8,169.9L440.7,169.5L440.8,171.2L439.8,172.7L437.2,169.8L435.9,167.6L435.3,164.8L429.8,163.7L428.5,165.5L426.2,163.9L424.9,165.3L422.6,166.2L421.5,163.5L419.5,165.9L417.4,164.9L414.7,166.3L414.2,168.4L412.8,168.7L412.3,171.3L409.5,173.5L404.5,174.2L403.3,173.5L400.1,174.4L399.1,173.5L397.1,175.6L394,176L392.2,175.5L390.9,177L388.6,175.9L386.3,177L385,178.8L383.2,179.6L381.9,178.6L379.6,178.9L378.3,177.7L373.3,179.5L371.2,180.9L368.7,183.6L366.5,183.9L363.9,186.7L360.7,188.2L357.4,190.3L355.2,190.5L353.1,191.9L351.6,194.5L347.5,195.8L344.1,198.4L342.2,201L339.3,200.7L338,202.2L333,205.1L333.9,207.8L333.8,210.1L332.7,211.5L331.5,214.8L330.2,217L330.5,220.4L329.6,223L330.2,224.7L326.3,230.3L322.6,233.2L321.2,236.5L321.2,238.6L319.8,239.3L318.7,243.8L322.4,251.5L324.2,256.3L322.7,259L320.7,261.2L315.6,262.4L313.1,264.1L308,265.5L306.4,267.3L304.8,267.7L300.5,272.1L298.5,276.1L298.5,281L297.1,283L300.3,287.6L301.1,290.4L300.1,292.1L296.3,292L294.6,294L292.1,292.9L291.4,294.2L292.6,297.5L291.4,299.8L289.8,299.8Z","MADRE DE DIOS":"M431.6,526.2L428.6,524.9L425.2,524.6L423.7,522.6L420.9,522L417,522.8L413.7,521.1L410.6,522.9L408.5,525.2L405.8,529.2L402.7,527.8L400.8,522.2L400.6,517.8L398,517.3L395.6,516.1L393.5,513.8L391.1,514.2L389.7,511.5L385.7,506.8L383.8,506.5L380,508L378,510.3L375.5,508.3L372.7,507.7L368.9,505.8L369.7,504.7L368.7,501.7L366.8,499.5L365.2,498.9L365.6,496.1L369,494.4L369.1,491.3L366.7,489.1L363.8,488L364.6,484.2L364.3,481.9L361.2,480.9L357.4,480.6L357.8,478.7L356.8,477.5L354.7,477.2L354.3,474.1L354.9,472.7L352.6,471.5L353.4,469.9L351.1,466.8L355.6,462.3L356.5,455.8L358.2,453.9L358.6,452.3L360.2,448.9L360.1,446.7L363.2,442.7L360.7,441.1L360.8,438.9L362.9,438.1L366,438.9L367.4,438L374.5,438.5L379.1,438.3L386.5,436.6L393.4,436.5L396.7,432.4L397.3,429.8L398.7,428.9L398.4,426L399.7,421.7L402.4,418.6L406.5,417.6L408.8,413.7L408.8,412.1L410.5,411.6L412.2,409.8L414.7,408.7L419.1,404.8L421.3,401.7L420.4,399.9L420.6,397.4L422.7,395.1L422.7,418.5L422.7,438.5L426.1,435.8L429,438.3L430.2,440L434.8,441.3L437.3,440.4L439.1,440.6L441.3,439.7L443.2,438.1L445.8,437.6L448.7,435.6L450.8,435.3L455.3,435.6L457.2,437.1L461.3,436.8L462.8,436.1L464.2,437.1L477.4,458.5L482.3,465.7L487.6,475.1L500,498.4L498.5,501.8L496.9,502.9L497.5,504.9L496.6,507.5L492.9,511L492.8,512.8L491.4,513.9L491.4,518.6L474.1,526.3L460.8,532.1L447.9,528.3L445.6,527.4L431,523L431.6,526.2Z","MOQUEGUA":"M402,711.3L399.4,709.2L392.8,705.7L394,703.9L393.3,702L392.8,697.5L391.9,694L388.1,689.9L390.1,688.5L395.5,682.2L394.1,679.3L392.3,679.3L390.1,673.1L389.9,670.7L390.7,668.1L392.9,667.3L394.5,668.6L396.1,667.5L396.5,663.1L397.8,660.5L397.8,657.1L402,657.5L404.4,656.8L407.8,658.3L409.3,656.9L408.4,655L408,650.9L409.2,650.8L413.2,648.1L412.4,642.2L413.1,640.7L414.9,640.6L414.6,637.6L416.6,639.1L419.1,639.7L421.5,638.1L424.8,638L426.2,639.5L430.7,641.5L431.1,644.4L432.7,646.8L433.6,651.4L431.8,653.9L433.8,654.9L435,657.6L437.9,658.7L440,660.9L440.3,662.8L443.5,664.7L445.1,663.6L446.9,664.7L447.1,667.7L444.9,669L443.3,671L443.2,674.1L441.1,676L437.2,676.6L436.7,674.5L438.8,670.8L434.8,669.4L429.5,672.1L428.6,676.3L429.2,681.7L427.5,682.1L426.1,685.2L422.9,687L419.9,687.5L418.7,689.4L417.2,693.7L417.9,694.5L412.2,700.7L410.9,706L407.7,705.6L403.4,708.7L402,711.3Z","PASCO":"M199.2,435.4L200.7,440.9L199.8,444.4L198.1,443.8L197.7,442.1L194.5,441.5L190.8,442L189.2,439.9L187.3,438.9L187.9,437.1L187.3,433.1L185.2,429.8L184.2,426L184.3,424.3L182.5,422.2L181.6,417.9L182.7,416.2L184.7,415.1L190.8,413.6L191.6,412L197,409.9L198,414.7L199.5,413.3L201.4,413.5L205.1,415.7L207.1,415.8L207.9,417.1L211.2,417.6L213.2,414.7L213.2,412.7L215.9,410.5L216.5,408.8L218.7,408.6L221.9,406.7L221.9,403.8L223,400.3L225.6,399.4L226.4,396.6L228,397.8L230.9,397.4L234,395L235.1,393.3L238.3,393.3L238.8,392.5L237.7,389.8L240.2,389.9L243.3,392.1L245.4,392.3L247.3,391.2L249.7,392L251.9,388.9L253.7,387.9L255.6,388.4L257.4,387.7L257.3,385.9L260.1,381.4L259.5,379.4L260.4,377.3L262.4,375.6L266,378.3L266.4,381.3L269.5,382.2L270,386.6L271.5,389.7L271.3,393.3L272.8,394.5L272.4,398L273.3,401.3L274.6,403L276.2,402.8L277.1,405L280,405.9L280.3,409.6L278.2,413.4L279,416.6L280.5,416.5L281.9,418.6L283.9,422.7L282.6,424L280,423.9L278,425.5L276.6,427.5L274.3,428.8L273.9,430.9L270,431.9L269,433.7L266.5,435L264.9,434.6L263.5,433.1L261.2,432.8L259.1,431.5L257.9,431.7L256.3,429.7L253.9,429.2L251.4,427.8L250.5,428.3L249,425.5L246.7,425.1L244.9,427.7L242.1,427.1L240,429.1L239.3,431.5L237.1,433L233.6,432.7L231.3,434.5L230.7,432.5L231.5,429.9L230.3,428.7L227,428.3L226.4,430.9L222.3,431.8L220.8,430.8L218.6,431.4L216.6,433.9L215.8,433.2L213.3,433.8L210.5,431.3L208.4,433.6L206.6,434.7L205.4,437L202.7,436.9L201.9,435.2L200.4,435.4L199.2,435.4Z","PIURA":"M83.6,197.1L82.2,198.5L80.2,202.9L76.9,206.1L78.1,207.8L77.7,210L78.9,211.1L80.1,216.8L81.1,219.2L76.1,219.9L77,222.7L76,228.4L76.5,230.1L78.7,234.2L75.3,237.3L72.2,235.1L68.2,236L67.1,234L66.9,231.6L64.9,232.3L62.8,232L63.6,228L60.8,224.3L59,224.3L57.7,221L58.2,219.7L56.2,218.1L54.5,219.1L53.6,221.7L52.6,228.5L47.2,234L44.5,234.2L39.5,236.4L37.6,238.7L27.7,253.3L20.9,250L16.4,246.1L9.3,241.7L7.1,237.7L7.1,234L9.1,232L10.2,229.9L12.1,231.7L15.2,232.3L17.2,230.9L18.4,228.4L18.8,223.9L17,218.9L14.6,215.4L10.9,211.7L8.7,211L7.5,209L5.3,206.9L7.7,201.3L9.4,201.7L10.6,200L9.5,197.2L6,192.7L0,185.7L0.7,184.9L1.8,179.5L1,177.8L2.4,175.8L3.1,172.7L2.7,170.9L3.6,168.5L6.3,166.9L9,163.6L11.3,162L14.1,163.5L14.7,165.4L17.6,166.2L20.7,165.5L24.8,166L27.8,167.7L30.3,165.4L31.7,162.8L33.2,161.8L34.7,163.5L35.3,166.3L37.7,166.4L39.4,167.4L37.9,169.7L35.6,171.9L34.5,173.9L35.1,176.7L37,177.9L41,175.8L44.7,172.3L45.3,170.6L48.3,170.1L52.7,173.7L55.5,173.9L57.5,175L58.7,177.2L60.5,178.2L63.9,177.3L66,175.8L67.1,176L69.6,179L72.2,179.3L72.9,181.4L72.6,183.5L76.4,191.7L79.2,193.9L81.5,197.2L83.6,197.1Z","PUNO":"M489.6,654.6L489.6,647.8L493.7,651.3L489.6,654.6ZM461.1,690L459,689.5L457.5,690.3L455.3,687.9L452.8,688.2L445.3,683.6L445.1,680.7L443,678.7L441.1,676L443.2,674.1L443.3,671L444.9,669L447.1,667.7L446.9,664.7L445.1,663.6L443.5,664.7L440.3,662.8L440,660.9L437.9,658.7L435,657.6L433.8,654.9L431.8,653.9L433.6,651.4L432.7,646.8L431.1,644.4L430.7,641.5L426.2,639.5L424.8,638L421.5,638.1L419.1,639.7L416.6,639.1L414.6,637.6L413.6,635.4L410,629.9L411.4,627L410.7,624.2L407.1,621L406.9,618L407.7,616.7L405.9,614.7L407,612.2L409.3,610.1L408,608.4L408.9,607.1L408.4,605.5L407.3,597.3L408.1,596.3L407.7,591.6L408.4,589L406.9,588.1L405.4,588.6L403,585.1L407.4,581.4L407.6,578.7L408.9,576.3L408,574.7L408.9,572.9L410.9,571.6L412.2,569.3L411.4,567.6L412.7,565.2L415,563.4L415.5,561.3L412.9,559.5L414.1,556L414.1,552.8L416.6,551L418.5,551.6L419.3,550.6L417.9,548L418.7,545L421.1,544.7L422.6,542.8L425.5,541.4L425.8,539.5L429.1,536.4L429.5,534.2L431.1,533.3L431.4,531L430.3,528.8L431.6,526.2L431,523L445.6,527.4L447.9,528.3L460.8,532.1L474.1,526.3L491.4,518.6L492.1,520.9L491.3,523.1L492.5,528.3L489.6,537.9L486.6,544.5L484,544.7L483.8,546L487.3,548.8L489.6,551L488.3,553.6L487.1,554.2L487.2,557.6L488.8,559.5L490.5,560.1L492,565L493.2,567.2L487.9,567.3L485.8,571.1L486.9,573.5L485.1,575.5L483.1,576.5L480.8,579L480.4,581.7L477.7,581.7L477.3,584.7L476.2,585.8L477.5,588.1L474.5,589.1L472.4,590.5L472.8,593.8L472.1,596.4L474.6,600.4L475.1,602.3L477.1,603.3L481.2,607.8L477.9,611.2L476.6,613.3L476.4,617.2L474.9,615.9L473.3,620L469.2,617.8L467.6,615.6L463.9,612.6L462.8,613.2L461,611.3L460.9,609.8L458.8,607.8L457.6,608L455.9,610.8L454.2,610L451.1,610.3L450.8,612.7L449.2,614.3L450,616.7L452.4,620.7L456,624.8L456.7,627.6L455,627.5L453,625.9L453,624.1L451.1,622.2L448.4,626.5L446.2,626.1L445.6,627.4L446,629.9L448.4,632.5L451.5,634.1L453.9,629.9L456.1,631.7L456,634.3L458.2,635.1L459.9,636.7L464.2,636.8L468.5,638.2L469.7,640.3L466.5,644.5L466.9,646.8L469.5,645.6L472.2,648.5L476.9,649.3L480.6,648.6L484.2,646.4L487.3,648.7L484.4,649.8L485.5,651.7L485.5,654.6L483.1,657L483,658.4L484.9,660.9L485.1,662.7L486.5,664.7L484.6,666L479.7,667.6L477.7,671.9L474.3,675.1L472.8,677.9L470.8,679.4L471.6,681.4L468.6,682.4L466.2,684.3L464.4,684.8L461.1,690ZM451.3,606.7L449.6,604.6L448.6,605.4L446.1,604.6L445.1,602.9L442.3,605.2L444.5,606.2L448.8,607.3L451.3,606.7Z","SAN MARTIN":"M210.8,331.3L206.8,331.9L205.1,337.1L205.6,344.8L203.6,348.7L201.1,350.3L199.7,344.7L199.2,341.6L197.4,339.4L197,335.6L193.8,336.2L192.7,338L191.8,341.3L188.8,338.8L185.6,338.9L182.7,339.8L177.4,339.1L176.8,340.3L174.1,341.3L168.8,340.6L167.1,339.1L167.2,337.8L165.5,336.1L167.4,334.7L171.7,334.3L174.2,331.5L174.6,329.8L173.7,327.2L174.4,325.3L171.3,322.9L170,320.6L166.1,319.5L164.8,319.7L161.4,319L159.2,320.9L155.5,320.7L154.7,318.1L155.9,314.8L154.7,314.6L153.3,311L151.8,310.6L149.9,308.8L151.6,306.4L149.6,301.8L150,298.7L146.7,295.9L145.7,292.8L146,291.3L145.2,288.1L146.9,287.2L145.4,284.4L142.6,282.8L140.8,277L142.2,274.2L140.7,270.8L141.3,268.5L141.3,265.1L143.4,265.6L146.6,262.9L149.3,265.5L155.7,266.4L153.5,262.7L155.2,262.6L157.5,259.4L157.9,257.2L160,254.7L159.4,251.7L162,253.7L164,253.7L165.5,250.6L162.9,247.7L162,244.3L159.6,244.1L157.1,243L155.1,240L153.6,240.9L151.9,238.5L149.7,241L147.3,238.8L144.4,237.7L145,235.9L144,232.8L140.6,231.2L140.2,225.9L141.7,222.7L140.5,220L140.4,216L141.4,214.7L143.3,214.9L147.8,216.9L148.7,215.5L150.3,217.1L152.5,221.8L154.6,222L156.2,221.2L157.4,222.6L161.6,222.3L169.1,225.4L170.9,225.1L172.3,226.7L175.2,228.4L177.2,228.3L177.9,232.9L180.7,236.6L180.7,238.6L185,238.6L188.6,239.4L193.9,236.5L195.5,237.4L197.6,241.9L199.4,242.6L201.4,245.1L205.2,245.5L208.9,242.4L211.6,242.3L212.9,243.9L216.7,244L217.5,242.5L221.4,244L222.8,242.3L224.8,241.7L225.4,239.4L227.1,238.6L228.6,242.3L228.9,245.1L230.4,246.6L230.3,249.1L228,252.4L229.6,258.1L229.9,264.1L229.9,269.1L224.7,272.2L223.3,271.5L222.1,273.2L219.3,272.6L216.4,270.4L211.6,270L208.2,270.9L209.8,274.2L208.2,276.2L209.8,278.3L209.8,281.6L207.8,284.9L204.5,286.6L203.6,289.2L201.8,290.9L202.5,291.8L201.7,294.6L203.6,298.2L206.6,300.9L206.2,307.4L208.5,310.2L211.5,316.9L215.8,315.3L216.9,317.4L216.3,320.8L213.5,321.3L212.2,322.4L212.5,325.9L213.6,328.6L212.8,330.9L210.8,331.3Z","TACNA":"M461.1,690L463.7,690.2L467.9,693.4L467.9,698.6L460.1,704.9L455,704.3L454,705.9L454.8,709L455,713L456.9,716.2L456.7,717.9L454.3,723L452.7,725.1L448.5,729L444.9,729.2L441,731.2L435.6,730.8L432.1,732.5L427.9,729.4L420.1,724.9L414.8,720.1L412.2,719.1L411.6,717L407,713.5L403.6,713.2L402,711.3L403.4,708.7L407.7,705.6L410.9,706L412.2,700.7L417.9,694.5L417.2,693.7L418.7,689.4L419.9,687.5L422.9,687L426.1,685.2L427.5,682.1L429.2,681.7L428.6,676.3L429.5,672.1L434.8,669.4L438.8,670.8L436.7,674.5L437.2,676.6L441.1,676L443,678.7L445.1,680.7L445.3,683.6L452.8,688.2L455.3,687.9L457.5,690.3L459,689.5L461.1,690Z","TUMBES":"M33.2,161.8L31.7,162.8L30.3,165.4L27.8,167.7L24.8,166L20.7,165.5L17.6,166.2L14.7,165.4L14.1,163.5L11.3,162L13.4,157.9L14.7,156.7L19.5,153.5L21,148.9L22.7,147.2L29.4,143.9L30.9,142L32.5,138.8L35.3,138.1L37.4,138.2L40.9,134.8L43.7,136.2L42.9,137.6L44.3,139.8L44.9,142.4L45.3,148L46.1,150.6L46.1,153.3L46.9,155L42.9,156.7L40.6,159.1L38.1,157.8L35.4,158L33.2,161.8Z","UCAYALI":"M422.7,395.1L420.6,397.4L420.4,399.9L421.3,401.7L419,403.9L414.7,408.7L412.2,409.8L410.5,411.6L408.8,412.1L408.8,413.7L406.5,417.6L402.4,418.6L399.7,421.7L398.4,426L398.7,428.9L397.3,429.8L396.7,432.4L393.4,436.5L386.5,436.6L379.1,438.3L374.5,438.5L367.4,438L366,438.9L362.9,438.1L360.8,438.9L360.7,441.1L363.2,442.7L360.1,446.7L360.2,448.9L358.6,452.3L355.9,450.7L353.1,451.8L349.1,454L346.9,455.9L343.9,455.6L340.1,453.7L338.9,452.4L336.7,453.8L332.6,452.8L330.5,451.7L331,449.7L329.8,449L329,446.4L327.5,449L323.1,450.2L320.5,450.1L318.4,451L315.5,450.9L312,453.8L309.5,451.2L310.4,450.6L310.8,447.5L309.5,441.1L307.2,440.4L306,436.8L306.5,432.9L304.5,432.3L301.1,429.4L298.7,427.9L296.4,430.5L296.1,435.3L294.9,436.7L294.4,440L294.6,444.3L290,443.3L289.9,441.3L288.9,438.2L285.5,437.9L281.2,439.2L279,439.2L274.4,440.7L271.5,438.7L269.4,438.3L269.1,436.5L266.5,435L269,433.7L270,431.9L273.9,430.9L274.3,428.8L276.6,427.5L278,425.5L280,423.9L282.6,424L283.9,422.7L281.9,418.6L280.5,416.5L279,416.6L278.2,413.4L280.3,409.6L280,405.9L277.1,405L276.2,402.8L274.6,403L273.3,401.3L272.4,398L272.8,394.5L271.3,393.3L271.5,389.7L270,386.6L269.5,382.2L266.4,381.3L266,378.3L262.4,375.6L262.5,374.2L265.9,370.6L263.9,364.8L263.8,363.2L262.4,362.2L263.4,360.4L263.7,355.2L265.1,351.3L268.1,349.5L268.4,348.4L267.5,341.8L264.7,340.4L257.6,343.7L255.7,344.9L255.6,348.7L252,352.8L252.3,355.7L250.5,356.5L247.9,354.6L245.9,355.4L244,357.3L243.7,360L242.5,361.7L240.3,362.7L241.3,364.8L241.4,367.7L239.3,369.3L238.5,370.9L236.7,370.3L231.8,370.3L230.2,373.6L227.5,374.5L223.2,374.3L220.8,369.4L218.3,366L217.8,363.3L215.1,359.3L215.2,357.3L213.5,353.6L213.3,349.7L212.3,347.1L214.5,344.9L216.8,344.6L218.9,340.4L218.9,338.2L221.4,338L221.8,336L224.1,334.9L226,334.9L228.1,337.1L232.3,335.9L232.5,334.2L229.8,332.4L229.8,330L231.1,328.5L232.7,325.1L234.8,324L238.3,323.5L240,324.7L241.2,323.5L242.4,319.1L244,317.6L248.3,316.5L250.4,317.2L253.7,321.7L258.7,319.9L260.4,317.7L264.3,316.1L266.6,311.1L268.8,309.5L267.1,308.4L266.1,306.4L266.6,305.2L263.7,301L263.7,298.5L264.8,295.9L266.2,294.9L268,290.2L269.3,289.1L270.9,290.4L276.6,292.5L278.9,292.2L282,292.8L283.6,294.3L287.5,296.4L287.8,297.9L289.8,299.8L293.5,302.6L293,304L295.5,305.3L296.9,307L300.4,308.2L301.9,310.5L301.8,312.8L298.3,314.9L300.7,316.9L302.2,319L303.3,318.7L305.5,323.5L305.1,325.1L306.3,328.3L307.8,329.4L307.1,332.4L313.8,337.3L315.5,337.5L315,342.6L318.7,346.1L322,346.4L324.1,349.9L324.1,351.2L327.1,355.1L328.5,355.1L330.6,359.6L330.9,362.2L330,364.2L326,367.6L322.4,372.7L321.1,373L320.7,374.9L339.7,374.9L347.1,377.8L352,377.6L356.9,380.2L356.6,382.6L358.3,384.8L357.8,386.9L359.5,389.6L362,390.4L361.6,391.7L362.1,394.7L361.2,395.7L360.9,398.4L378.4,398.5L392.7,398.5L393.9,397.1L395.7,398.1L399.9,396.1L401.2,393.3L405.5,391.1L407.5,391.2L408.5,388.9L410.4,388.1L412.7,385.1L415.4,384.1L417.3,381.2L421,379L424.7,375.7L426.6,378.2L425.6,379.9L423.6,380.4L423.3,382.8L425.2,385.3L426.1,387.5L425.7,389.1L422.8,390.7L422.7,395.1Z"}};
+// ======================================================= mapa de zonas (sin conexión)
+const ZG = [['TUMBES',0,0],['PIURA',0,1],['AMAZONAS',1,1],['LORETO',2,1,2],['LAMBAYEQUE',0,2],['CAJAMARCA',1,2],['SAN MARTIN',2,2],
+ ['LA LIBERTAD',1,3],['HUANUCO',2,3],['UCAYALI',3,3],['ANCASH',1,4],['PASCO',2,4],['MADRE DE DIOS',4,4],['LIMA',1,5],['JUNIN',2,5],['CUSCO',3,5],
+ ['ICA',1,6],['HUANCAVELICA',2,6],['APURIMAC',3,6],['PUNO',4,6],['AYACUCHO',2,7],['AREQUIPA',3,7],['MOQUEGUA',4,7],['TACNA',4,8]];
+const ZN = {...DEPN,'LA LIBERTAD':'La Libertad',LIMA:'Lima',ICA:'Ica',JUNIN:'Junín',CALLAO:'Callao'};
+const ZMODOS = [['riesgo','🚨 Expedientes en riesgo'],['igualdad','⚖️ Brechas de igualdad (INEI)'],['inversion','💰 Inversión programada'],['poblacion','👥 Población']];
+function zonasData(){
+  const xs = estado(ST.corte), ab = xs.filter(x=>x.abierto);
+  const Z = {};
+  Object.keys(PE_MAP.P).forEach(d=>Z[d]={dep:d, eps:[], ab:[], venc:0, monto:0, pob:0, locs:[], gen:genScore(d)});
+  Object.entries(XT.sede).forEach(([c,d])=>{ if(Z[d]) Z[d].eps.push(c); });
+  ab.forEach(x=>{ const z=Z[x.dep]; if(z){ z.ab.push(x); if(x.dias<0) z.venc++; } });
+  D.locs.forEach(l=>{ const d = XT.ldep[l.cod_eps+'|'+l.localidad] || XT.sede[l.cod_eps]; const z=Z[d]; if(z){ z.monto+=l.monto; z.pob+=l.pob; z.locs.push(l); } });
+  return Z;
+}
+function zColor(z, modo, mx){
+  if(!z.eps.length) return ['#EEECE7','#9A968C'];
+  if(modo==='riesgo') return z.venc ? ['#C0392B','#fff'] : z.ab.length ? ['#E8A317','#1F1300'] : ['#D9DEE3','#344054'];
+  const v = modo==='igualdad' ? (z.gen?z.gen.total/8:0) : modo==='inversion' ? Math.sqrt(z.monto/mx.monto) : Math.sqrt(z.pob/mx.pob);
+  const base = modo==='igualdad' ? [108,63,181] : modo==='inversion' ? [214,137,16] : [46,134,193];
+  const t = 0.15 + 0.85*v, c = base.map(b=>Math.round(255-(255-b)*t));
+  return [`rgb(${c})`, t>.55?'#fff':'#1F2328'];
+}
+function vMapa(){
+  const Z = zonasData(); ST.zModo = ST.zModo||'riesgo'; if(ST.zPuntos===undefined) ST.zPuntos=true;
+  const vals = Object.values(Z), mx = {monto:Math.max(...vals.map(z=>z.monto),1), pob:Math.max(...vals.map(z=>z.pob),1)};
+  if(!ST.zSel || !Z[ST.zSel]) ST.zSel = (vals.filter(z=>z.venc).sort((a,b)=>b.venc-a.venc)[0]||vals.find(z=>z.ab.length)||{dep:'ANCASH'}).dep;
+  const leyenda = {riesgo:'<span style="--c:var(--alta)">Con expediente vencido</span><span style="--c:var(--sol)">Con expediente en trámite</span><span style="--c:#D9DEE3">EPS sin trámite abierto</span><span style="--c:#EEECE7">Sin EPS en la muestra</span>',
+    igualdad:'Más oscuro = más indicadores del INEI por encima del promedio nacional (0 a 8 puntos)', inversion:'Más oscuro = más monto programado en el PI vigente (DS03)', poblacion:'Más oscuro = más población beneficiaria de los proyectos'}[ST.zModo];
+  const prj = (lon,lat) => [((lon-PE_MAP.mnx)*PE_MAP.K*PE_MAP.s).toFixed(1), ((PE_MAP.mxy-lat)*PE_MAP.s).toFixed(1)];
+  const dato = z => !z.eps.length ? 'Sin EPS en la muestra' : ST.zModo==='riesgo' ? (z.ab.length?`${z.ab.length} en trámite${z.venc?` · ${z.venc} vencido`:''}`:'Sin trámite abierto') : ST.zModo==='igualdad' ? (z.gen?`${z.gen.total}/8 puntos de brecha`:'') : ST.zModo==='inversion' ? 'S/ '+(z.monto/1e6).toFixed(1)+' M programados' : num(z.pob)+' personas';
+  const paths = Object.entries(PE_MAP.P).map(([d,pth])=>{ const z=Z[d], [bg]=zColor(z,ST.zModo,mx);
+    return `<path d="${pth}" data-z="${d}" class="dp ${ST.zSel===d?'sel':''} ${z.eps.length?'':'off'} ${z.venc&&ST.zModo==='riesgo'?'pul':''}" style="fill:${bg}"><title>${ZN[d]||d} · ${dato(z)}</title></path>`; }).join('');
+  const ab = estado(ST.corte).filter(x=>x.abierto), epsAb={}; ab.forEach(x=>{ (epsAb[x.cod_eps]=epsAb[x.cod_eps]||[]).push(x); });
+  const mxl = Math.max(...D.locs.map(l=>l.monto),1);
+  const dots = ST.zPuntos ? D.locs.map(l=>{ const [x,y]=prj(l.lon,l.lat), ex=epsAb[l.cod_eps]||[], v=ex.some(e=>e.dias<0);
+    return `<circle cx="${x}" cy="${y}" r="${(2.5+9*Math.sqrt(l.monto/mxl)).toFixed(1)}" class="lc" style="fill:${v?'#C0392B':ex.length?'#E8A317':'#667085'}"><title>${esc(l.localidad)} · ${l.n} proyecto(s) · ${soles(l.monto)}${ex.length?' · '+ex.map(e=>e.id_expediente).join(', '):''}</title></circle>`; }).join('') : '';
+  const tiles = `<svg class="pemap" viewBox="-6 -6 ${PE_MAP.W+12} ${PE_MAP.H+12}" role="img" aria-label="Mapa del Perú por departamento">${paths}<g id="lbls"></g>${dots}</svg>`;
+  const z = Z[ST.zSel];
+  const g = z.gen;
+  const det = `<div class="card zdet"><h3 style="margin-top:0">${ZN[z.dep]||z.dep}</h3>
+   <div class="mets" style="grid-template-columns:repeat(2,1fr)"><div><span>Expedientes en trámite</span><b>${z.ab.length}</b>${z.venc?`<em>${z.venc} vencido(s)</em>`:''}</div><div><span>Inversión programada</span><b style="font-size:16px">${soles(z.monto)}</b></div>
+   <div><span>Población beneficiaria</span><b style="font-size:16px">${num(z.pob)}</b></div><div><span>Igualdad (INEI)</span><b>${g?g.total+'/8':'—'}</b></div></div>
+   ${z.ab.length?`<h4 class="zh">Expedientes</h4>${z.ab.map(x=>`<a class="zx" href="#sunass" data-go="${x.id_expediente}"><span class="pill ${x.alerta_max||'Baja'}">${x.alerta_max||'—'}</span> <b>${x.id_expediente}</b> · ${esc(x.tipo_nombre)} · ${x.dias<0?`<b style="color:var(--alta)">vencido hace ${-x.dias} d</b>`:`vence en ${x.dias} d`}<br><span class="mut">${esc(x.nombre_eps)} · le toca a ${esc(x.responsable_nombre)}</span></a>`).join('')}`:'<p class="mut">Sin expedientes en trámite al corte.</p>'}
+   ${g?`<h4 class="zh">Brechas de igualdad de oportunidades (INEI, departamental)</h4>${GEN_CRIT.map((cr,i)=>{ const v=g.v[i], n=GEN_NAC[i], mxv=Math.max(...Object.values(GEN).map(a=>a[i]))*1.05; return `<div class="gb"><div class="gl"><span>${cr.k}</span><b style="color:${g.pts[i]?'var(--real)':'inherit'}">${v} %</b></div><div class="bar" style="max-width:none"><i style="width:${v/mxv*100}%;--c:${g.pts[i]?'var(--real)':'#B8B3C9'}"></i><u style="left:${n/mxv*100}%"></u></div></div>`; }).join('')}<div class="mut" style="font-size:11.5px">La raya negra marca el promedio nacional. Datos departamentales: no miden la localidad exacta.</div>`:''}
+   ${z.locs.length?`<h4 class="zh">Localidades con proyectos (${z.locs.length})</h4>${z.locs.sort((a,b)=>b.monto-a.monto).slice(0,6).map(l=>`<div class="zl"><b>${esc(l.localidad)}</b> · ${l.n} proyecto(s) · ${soles(l.monto)}<div class="mut">${esc(l.proyectos[0]?l.proyectos[0].nombre:'')}</div></div>`).join('')}`:''}</div>`;
+  $('#app').innerHTML = `<h2>Mapa del Perú</h2>
+  <p class="mut">Elige qué quieres ver y toca un departamento para ver sus expedientes, su inversión y sus brechas de igualdad.</p>
+  <div class="filt">${ZMODOS.map(([k,l])=>`<button data-zm="${k}" class="${ST.zModo===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="zwrap"><div><label class="toggle" style="margin:0 0 4px"><input type="checkbox" id="zp" ${ST.zPuntos?'checked':''}> Mostrar localidades con proyectos</label>${tiles}<div class="leg" style="margin-top:8px">${leyenda}</div></div>${det}</div>
+  <div class="note w" style="font-size:13px;margin-top:10px">Datos simulados de la muestra y datos departamentales del INEI. El monto es <b>programado</b>: no equivale a obra ejecutada ni a beneficio comprobado.</div>`;
+  document.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{ ST.zModo=b.dataset.zm; render(); });
+  document.querySelectorAll('path[data-z]').forEach(b=>b.onclick=()=>{ if(!Z[b.dataset.z].eps.length) return; ST.zSel=b.dataset.z; render(); });
+  $('#zp').onchange = ev => { ST.zPuntos = ev.target.checked; render(); };
+  const lg = $('#lbls'); document.querySelectorAll('path[data-z]').forEach(pt=>{ const d=pt.dataset.z; if(d==='CALLAO') return; const b=pt.getBBox(); const z=Z[d];
+    lg.insertAdjacentHTML('beforeend', `<text x="${(b.x+b.width/2).toFixed(1)}" y="${(b.y+b.height/2).toFixed(1)}" class="dl ${z.eps.length?'':'off'}">${ZN[d]||d}</text>`); });
+  document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{ ST.sel=a.dataset.go; ST.tab='impacto'; });
+}
+function mapaGeo(){
+  const xs = estado(ST.corte); const ab = xs.filter(x=>x.abierto);
+  const epsAb = {}; ab.forEach(x=>{ (epsAb[x.cod_eps]=epsAb[x.cod_eps]||[]).push(x); });
+  const proyAb = new Set(ab.map(x=>x.cod_proyecto).filter(Boolean));
+  const locs = D.locs.map(l=>({...l, exps:epsAb[l.cod_eps]||[], vinc:l.cpi.some(c=>proyAb.has(c))}));
+  if(!window.L){ $('#map').innerHTML = '<div class="note w" style="margin:12px">No se pudo cargar el mapa geográfico en este entorno. El mapa de zonas de arriba muestra la misma información.</div>'; return; }
+  if(MAP){ MAP.remove(); MAP=null; }
+  MAP = L.map('map',{scrollWheelZoom:false}).setView([-9.6,-75],5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12, attribution:'© OpenStreetMap'}).addTo(MAP);
+  const mx = Math.max(...locs.map(l=>l.monto),1);
+  locs.forEach(l=>{
+    const venc = l.exps.some(x=>x.dias<0);
+    const col = venc ? '#C0392B' : l.exps.length ? '#D68910' : '#8A9099';
+    const r = 5 + 16*Math.sqrt(l.monto/mx);
+    L.circleMarker([l.lat,l.lon],{radius:r,color:l.vinc?'#111':col,weight:l.vinc?3:1,fillColor:col,fillOpacity:.55}).addTo(MAP)
+     .bindPopup(`<b>${esc(l.localidad)}</b> · ${esc(l.eps)}<br>${l.n} proyecto(s) · ${soles(l.monto)} programado<br>${l.exps.length?l.exps.map(x=>`<b>${x.id_expediente}</b> · ${x.dias<0?'vencido':'vence en '+x.dias+' d'}`).join('<br>'):'Sin expedientes en trámite'}`);
+  });
+}
+
+// ======================================================= vista EPS / pública / método
+function vEps(){
+  const xs = estado(ST.corte);
+  const cods = [...new Set(xs.map(x=>x.cod_eps))].sort();
+  const nom = c => xs.find(x=>x.cod_eps===c).nombre_eps;
+  if(!cods.includes(ST.epsSel)) ST.epsSel = cods[0];
+  const mis = xs.filter(x=>x.cod_eps===ST.epsSel).sort((a,b)=>(b.abierto-a.abierto)||b.fecha_inicio.localeCompare(a.fecha_inicio));
+  const TD = {OF:'Oficio',RD:'Resolución de Dirección',RCD:'Resolución de Consejo Directivo'};
+  $('#app').innerHTML = `<h2>Mi trámite en la Sunass</h2>
+  <select id="es">${cods.map(c=>`<option value="${c}" ${c===ST.epsSel?'selected':''}>${esc(nom(c))} (${c})</option>`).join('')}</select>
+  <p class="mut">Al ${f(ST.corte)}. Esta vista no muestra informes ni memorandos internos de la Sunass, ni expedientes de otras EPS.</p>
+  ${mis.map(x=>{
+    const done = x.hx.filter(h=>!h.en_curso).length;
+    const docs = x.hx.filter(h=>h.doc && /^(OF|RCD|RD)-/.test(h.doc));
+    const mios = x.hx.filter(h=>D.hitos_ep.includes(h.hito) && !h.en_curso);
+    let est;
+    if(x.abierto) est = x.responsable==='EP'
+      ? `<div class="note w">👉 <b>Le toca a usted:</b> ${esc(x.cur.descripcion)}. Mientras tanto, el plazo de la Sunass está suspendido.</div>`
+      : `<div class="note i">⏳ <b>La Sunass está trabajando en su solicitud.</b> Paso actual: ${esc(x.cur?x.cur.descripcion:'en revisión')} (${esc(x.responsable_nombre)}). Usted no necesita hacer nada por ahora.</div>
+         <div class="prog"><i style="width:${done/x.hx.length*100}%"></i></div><div class="mut">Paso ${done+1} de ${x.hx.length} · fecha límite ${f(x.limite)}${x.dias<0?' · ya pasó; la Sunass fue alertada':''}</div>`;
+    else est = `<div class="note ok">✅ Concluido el ${f(x.fecha_conclusion)} · resultado: <b>${esc((x.resultado||'').replaceAll('_',' '))}</b>${x.documento_final?` · ${x.documento_final}`:''}</div>`;
+    return `<div class="card"><h3 style="margin-top:0">${x.tipo_nombre}<br><span class="mut">${x.id_expediente}</span></h3>${est}
+    <div class="cols" style="margin-top:10px">
+    <div><b style="font-size:13.5px">Documentos que recibió de la Sunass</b><ul>${docs.map(h=>`<li><b>${h.doc}</b> · ${TD[h.doc.split('-')[0]]||'Documento'} (${f(h.fin)})</li>`).join('')||'<li>Ninguno aún.</li>'}</ul></div>
+    <div><b style="font-size:13.5px">Lo que usted presentó</b><ul>${mios.map(h=>`<li>${esc(h.descripcion)} (${f(h.fin)})${h.doc?'':' · ⚠️ sin número de documento registrado'}</li>`).join('')||'<li>—</li>'}</ul></div></div>
+    <details><summary class="mut" style="cursor:pointer">Ver ruta completa</summary><div style="margin-top:10px">${ruta(x.hx,false)}</div></details></div>`;
+  }).join('')}`;
+  $('#es').onchange = ev => { ST.epsSel = ev.target.value; render(); };
+}
+function vPublica(){
+  const xs = estado(ST.corte), ab = xs.filter(x=>x.abierto);
+  const tipos = [...new Set(xs.map(x=>x.tipo_nombre))];
+  const mx = Math.max(...tipos.map(t=>xs.filter(x=>x.tipo_nombre===t).length),1);
+  $('#app').innerHTML = `<h2>Vista pública agregada</h2>
+  <p class="mut">Solo información agregada y no sensible, al ${f(ST.corte)}. Una solicitud o aprobación no equivale a una obra ejecutada.</p>
+  <div class="kpis"><div class="kpi"><b>${ab.length}</b><span>procedimientos en trámite</span></div>
+  <div class="kpi"><b>${soles(ab.reduce((s,x)=>s+(x.monto_solicitado||0),0))}</b><span>en evaluación</span></div>
+  <div class="kpi"><b>${xs.filter(x=>x.cerrado).length}</b><span>concluidos</span></div></div>
+  <div class="card"><h3 style="margin-top:0">Expedientes por procedimiento</h3>
+  ${tipos.map(t=>{const q=xs.filter(x=>x.tipo_nombre===t), a=q.filter(x=>x.abierto).length;
+   return `<div style="margin:10px 0"><div style="font-size:13px"><b>${t}</b> · ${q.length} expedientes (${a} en trámite)</div><div class="stack"><i style="width:${(q.length-a)/mx*100}%;background:var(--ok)"></i><i style="width:${a/mx*100}%;background:var(--sol)"></i></div></div>`}).join('')}
+  <div class="leg"><span style="--c:var(--ok)">Cerrados</span><span style="--c:var(--sol)">En trámite</span></div></div>
+  <div class="card"><h3 style="margin-top:0">Duración típica de una decisión</h3><table><tr><th>Procedimiento</th><th>Mediana (días calendario)</th></tr>
+  ${tipos.map(t=>{const k=xs.find(x=>x.tipo_nombre===t).tipo_procedimiento; return `<tr><td>${t}</td><td>${num(D.mediana[k])}</td></tr>`}).join('')}</table></div>`;
+}
+function vMetodo(){
+  $('#app').innerHTML = `<h2>Método, reglas y calidad de datos</h2>
+  <div class="card"><h3 style="margin-top:0">Cómo funciona</h3>
+  <p style="font-size:14px"><b>Entradas:</b> DS02 (expedientes e hitos), DS03 y DS04 (programa y ejecución de inversiones), DS05 (fondo), DS07 (metas) y dos casos reales. <b>Proceso:</b> Python (pandas) limpia y une por expediente, proyecto y EPS; el mismo motor de reglas corre en el navegador para recalcular alertas al mover la fecha de corte o simular actuaciones. <b>Salida:</b> vistas separadas para la Sunass, la EPS y el público, un mapa de inversiones y un lector de oficios con validación humana.</p></div>
+  <div class="card"><h3 style="margin-top:0">Reglas de alerta</h3><table>
+  <tr><th>Regla</th><th>Condición</th><th>Tipo de plazo</th></tr>
+  <tr><td>R1 Vencido</td><td>Fecha de corte posterior a <code>fecha_limite</code></td><td>Normativo (según muestra)</td></tr>
+  <tr><td>R2 Por vencer</td><td>Faltan 20 días calendario o menos</td><td>Normativo (según muestra)</td></tr>
+  <tr><td>R3 Riesgo</td><td>La fecha estimada (fecha límite + retraso típico de casos parecidos) la supera, o el 40 % o más de los casos parecidos cerró tarde</td><td>Estimación</td></tr>
+  <tr><td>R4 Hito demorado</td><td>Días hábiles del hito en curso superan <code>plazo_referencial_dh</code></td><td>Interno referencial (flujograma)</td></tr>
+  <tr><td>R5 Suspendido</td><td>Hito en curso con <code>cuenta_plazo = False</code>; al responder la EPS, la fecha límite se corre en esos días hábiles</td><td>Individualizado (oficio)</td></tr>
+  <tr><td>R6 Evidencia faltante</td><td>Hito que debería tener documento y no lo tiene</td><td>—</td></tr>
+  <tr><td>R7 Perfil histórico</td><td>30 % o más de los expedientes concluidos del mismo tipo cerraron fuera de plazo (Media si faltan 30 días o menos; si no, Baja)</td><td>Estimación</td></tr></table>
+  <p class="mut"><b>Escalamiento:</b> Alta → Dirección (DRE) · Media → Subdirección (SRT) · Baja e Info → analista a cargo.</p>
+  <p class="mut">Error medio de la fecha estimada: <b>7,4 días calendario</b> en 25 expedientes concluidos, validado dejando uno fuera (el método simple de usar solo la fecha límite falla 8,3 días; ver 🧪 Pruebas). Días hábiles: lunes a viernes sin feriados nacionales; es un cálculo referencial, no el cómputo legal.</p></div>
+  <div class="card"><h3 style="margin-top:0">Criterio de igualdad de oportunidades</h3>
+  <p style="font-size:14px">Cada expediente toma el departamento de la localidad del proyecto (o de la sede de la EPS) y se compara con el promedio nacional en cuatro indicadores del INEI (<i>Perú: Brechas de Género 2025</i>). Cada indicador suma 2 si supera en 20 % o más el promedio nacional, 1 si lo supera y 0 si está por debajo, como en la matriz de priorización de la <i>Guía para la incorporación del enfoque de género en la implementación de los Merese-h</i> (Sunass, 2023). El total (0 a 8) entra al puntaje con peso 15.</p>
+  <table><tr><th>Indicador</th><th>Nacional</th><th>Por qué</th><th>Fuente</th></tr>${GEN_CRIT.map((c,i)=>`<tr><td>${c.k}</td><td>${String(GEN_NAC[i]).replace('.',',')} %</td><td>${c.por}</td><td>${c.src}</td></tr>`).join('')}</table>
+  <p class="mut">Límites: son datos departamentales, no de la localidad; no hay un dato de acceso al agua por sexo. El criterio no cambia plazos ni decide nada: solo ordena la atención y explica por qué.</p></div>
+  <div class="card"><h3 style="margin-top:0">Calidad de datos</h3><table><tr><th>Fuente</th><th>Hallazgo</th><th>Cant.</th><th>Tratamiento</th></tr>
+  ${D.calidad.map(r=>`<tr><td>${r.Fuente}</td><td>${esc(r.Hallazgo)}</td><td>${r.Cantidad}</td><td>${esc(r.Tratamiento)}</td></tr>`).join('')}
+  <tr><td>Casos reales</td><td>Número del Oficio 1447 de EPS Tacna citado con dos años distintos</td><td>1</td><td>Se marca para revisión humana.</td></tr>
+  <tr><td>Casos reales</td><td>EMAPA Pasco: oficio fechado el 18/12 con firma digital del 20/12; dos oficios escaneados sin texto</td><td>3</td><td>Se usa la fecha de firma o notificación; los escaneos se marcan para lectura manual.</td></tr>
+  <tr><td>DS10</td><td>No se entregó la bitácora de actuaciones con responsables individuales</td><td>—</td><td>Analistas asignados de forma simulada y marcados como tal.</td></tr></table></div>`;
+}
+
+// ======================================================= oficina 3D (CSS, sin librerías)
+const OF = {W:820, H:400, RX:58, RZ:-38};
+const OST = {door:[90,110], registro:[250,170], vigia:[420,170], memoria:[590,170], rosa:[470,320]};
+function bx(x,y,w,d,h,c,c2,c3,extra=''){ // caja 3D: tapa, frente y lado derecho
+  return `<div class="bx" style="left:${x}px;top:${y}px;width:${w}px;height:${d}px;${extra}">
+  <i class="tp" style="background:${c};transform:translateZ(${h}px)"></i>
+  <i class="fr" style="background:${c2};height:${h}px;transform:rotateX(-90deg)"></i>
+  <i class="rt" style="background:${c3};width:${h}px;transform:rotateY(90deg)"></i></div>`;
+}
+const bb = (x,y,z,html,cls='',id='') => `<div class="bb ${cls}" ${id?`id="${id}"`:''} style="left:${x}px;top:${y}px;transform:translateZ(${z}px) rotateZ(${-OF.RZ}deg) rotateX(${-OF.RX}deg)">${html}</div>`;
+function escritorio(k,x,y,av,nom,col,mon){
+  return bx(x-45,y-22,90,44,34,'#B98A5E','#8E6643','#7A5638') +
+    bx(x-14,y-20,28,6,30,'#2B2F36','#1E2126','#16181C','transform:translateZ(34px)') +
+    `<div class="scr" id="sc-${k}" style="left:${x-12}px;top:${y-21}px;--ac:${col};transform:translateZ(${38}px) rotateX(-90deg)"></div>` +
+    `<div class="ring" id="rg-${k}" style="left:${x-48}px;top:${y+4}px;--ac:${col}"></div>` +
+    bb(x-30,y+16,0,`<div class="bub" id="bb-${k}"></div><div class="who" id="wh-${k}">${av}</div><div class="tag" style="background:${col}">${nom}</div>`,'ag','ab-'+k);
+}
+function oficinaHTML(){
+  const c = AG;
+  return `<div class="ofi" id="ofi"><div class="scn" id="scn" style="width:${OF.W}px;height:${OF.H}px">
+   <div class="wall wb"><div class="wi"><div class="door">🚪<b>Mesa de Partes</b></div><div class="sign">Dirección de Regulación Económica · Sunass</div><div class="win"><span class="sun"></span></div><div class="clk">⏰</div><div class="shelf">📚📁📁📚</div></div></div>
+   <div class="wall wl"><div class="board">📌 Plazos de hoy<br><span>3 vencidos · 2 por vencer</span></div></div>
+   ${bx(40,60,100,50,30,'#D9CBB5','#BCA98C','#A8957A')}
+   ${bb(60,110,30,'<div class="pila">📨📨</div>')}
+   ${bx(640,18,120,40,90,'#9AA5B1','#7C8794','#6A7581')}
+   ${bb(660,60,90,'<div class="pila" style="font-size:12px;color:#fff;background:#2E86C1;border-radius:6px;padding:1px 6px">Archivo · expedientes cerrados</div>')}
+   ${escritorio('registro',...OST.registro,'🤖','Registro',c.registro.c)}
+   ${escritorio('vigia',...OST.vigia,'🤖','Vigía',c.vigia.c)}
+   ${escritorio('memoria',...OST.memoria,'🤖','Memoria',c.memoria.c)}
+   ${escritorio('rosa',...OST.rosa,'👩🏽‍💼','Rosa · DRE','#E8A317')}
+   ${bb(150,330,0,'🪴','plant')}${bb(740,300,0,'🪴','plant')}
+   ${bb(OST.door[0]+30,OST.door[1]+34,30,'<div class="tok" id="tok">📄</div>','tk','tkw')}
+  </div><div class="ofhint" id="ofhint">${ST.rondaHecha?'Ronda completa: las tareas quedaron en el escritorio de Rosa.':'Pulsa ▶ para ver cómo trabajan los agentes'}</div></div>`;
+}
+function ajustarOficina(){
+  const o = $('#ofi'), s = $('#scn'); if(!o||!s) return;
+  const k = Math.min(1.05, o.clientWidth/ (OF.W*1.18));
+  o.style.height = Math.round(OF.H*k*1.25 + 60) + 'px';
+  s.style.transform = `translate(-50%,-50%) scale(${k}) rotateX(${OF.RX}deg) rotateZ(${OF.RZ}deg)`;
+}
+window.addEventListener('resize', ajustarOficina);
+function moverTok(dest, ico){
+  const t = $('#tkw'); if(!t) return; const [x,y] = OST[dest];
+  t.style.left = (x+30)+'px'; t.style.top = (y+34)+'px';
+  if(ico) $('#tok').textContent = ico;
+}
+function ofiFoco(k, txt){
+  ['registro','vigia','memoria','rosa'].forEach(a=>{ ['rg-','ab-','sc-'].forEach(p=>{ const e=$('#'+p+a); if(e) e.classList.toggle('on', a===k); }); const b=$('#bb-'+a); if(b) b.classList.toggle('show', a===k); });
+  if(k && txt){ $('#bb-'+k).textContent = txt; }
+}
+
+// ======================================================= Mi día + sala de agentes
+const AG = {
+  registro:{av:'📄', n:'Agente Registro', r:'Lee cada oficio, extrae tipo, número y fecha, y lo enlaza al expediente', c:'#6C3FB5'},
+  vigia:{av:'⏰', n:'Agente Vigía', r:'Cuida los plazos, avisa al responsable y escala si nadie actúa', c:'#C0392B'},
+  memoria:{av:'🧠', n:'Agente Memoria', r:'Compara cada expediente con los ya cerrados y avisa qué suele atrasarse', c:'#2E86C1'}};
+const RQ_EP = ['informacion_ep','subsanacion_ep'];
+const tieneReq = id => hitosDe(id).some(h=>RQ_EP.includes(h.hito));
+function memoriaStats(){
+  const cl = D.exps.filter(e=>e.estado==='concluido' && e.fecha_conclusion && e.fecha_conclusion<=ST.corte && e.fecha_limite);
+  const con = cl.filter(e=>tieneReq(e.id_expediente)), sin = cl.filter(e=>!tieneReq(e.id_expediente));
+  const tarde = a => a.filter(e=>e.fecha_conclusion>e.fecha_limite).length;
+  return {n:cl.length, con:con.length, conT:tarde(con), sin:sin.length, sinT:tarde(sin)};
+}
+const hora = () => new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+function tareasDia(){
+  const xs = estado(ST.corte), ab = xs.filter(x=>x.abierto).sort((a,b)=>b.p-a.p);
+  const T = [];
+  // Vigía: los más urgentes
+  const vg = ab.filter(x=>x.alerta_max==='Alta'||x.alerta_max==='Media');
+  [...vg.slice(0,2), ...vg.filter(x=>x.id_expediente==='CPI-2026-0003' && vg.indexOf(x)>=2)].forEach(x=>{
+    const venc = x.dias<0 ? `<b style="color:var(--alta)">venció hace ${-x.dias} días</b>` : `<b>vence en ${x.dias} días</b>`;
+    const esc2 = x.dias<0 ? ` Como ya venció, también lo subí a <b>${escalar('Alta')}</b>.` : x.alerta_max==='Alta' ? ` Por la señal ciudadana, también lo subí a <b>${escalar('Alta')}</b>.` : '';
+    T.push({k:'v-'+x.id_expediente, ag:'vigia', id:x.id_expediente,
+      tit:`${x.id_expediente} · ${esc(x.nombre_eps)}${x.impacto&&x.impacto.proyecto&&x.impacto.proyecto.localidad?' ('+esc(x.impacto.proyecto.localidad)+')':''} ${venc}`,
+      txt:`Está en «${esc(x.cur?x.cur.descripcion:'sin hito en curso')}» con <b>${esc(x.responsable_nombre)}</b> desde hace ${x.cur?x.cur.dh:0} días hábiles. Te dejé listo un aviso para esa área.${esc2}`,
+      ok:`Aviso enviado a ${esc(x.responsable_nombre)} (simulado)`, btn:'📨 Enviar aviso', extra:(x.alertas.find(a=>/^R8/.test(a.regla))||{}).detalle});
+  });
+  // Registro: oficio nuevo del caso real EPSSMU
+  const ej = EJEMPLOS['Oficio 482 (EPSSMU → Sunass)'];
+  if(ej){ const {out} = extraer(ej);
+    T.push({k:'r-482', ag:'registro', real:true,
+      tit:`Llegó un oficio nuevo de EPSSMU (Bagua Grande)`,
+      txt:`Leí el documento y propongo: <span class="doc">${esc(out.tipo||'')} ${esc(out.numero||'')}</span> · fecha ${f(out.fecha)} · <b>${esc(out.accion)}</b>. Responde a <span class="doc">${esc((out.refs||[])[0]||'—')}</span>. Revisa los datos antes de enlazarlo al expediente.`,
+      ok:'Datos confirmados y enlazados al expediente', btn:'✅ Confirmar datos', link:['#lector','Ver de dónde salió cada dato']}); }
+  // Memoria: requerimiento abierto
+  const m = memoriaStats();
+  const xr = ab.find(x=>tieneReq(x.id_expediente) && x.dias>=0) || ab.find(x=>tieneReq(x.id_expediente));
+  if(xr && m.con) T.push({k:'m-'+xr.id_expediente, ag:'memoria', id:xr.id_expediente,
+      tit:`${xr.id_expediente} · ${esc(xr.nombre_eps)} se parece a los casos que se atrasan`,
+      txt:`Tiene un pedido de información a la EPS. En los expedientes ya cerrados, <b>${m.conT} de ${m.con}</b> con pedido a la EPS terminaron tarde, frente a <b>${m.sinT} de ${m.sin}</b> sin pedido. Te sugiero adelantarlo en tu cola.`,
+      ok:'Subido en tu cola de prioridad', btn:'⬆️ Adelantar'});
+  // Registro: evidencia faltante
+  const fl = ab.flatMap(x=>x.hx.filter(h=>h.falta).map(h=>({x,h})));
+  if(fl.length) T.push({k:'r-ev', ag:'registro', id:fl[0].x.id_expediente,
+      tit:`${fl.length} pasos ya cerrados no tienen documento`,
+      txt:`Por ejemplo, «${esc(fl[0].h.descripcion)}» en ${fl[0].x.id_expediente}. Sin documento no se puede probar qué pasó ni cuándo. Preparé el pedido a cada área.`,
+      ok:'Pedido de documentos enviado (simulado)', btn:'📎 Pedir documentos'});
+  return {T, ab, xs};
+}
+function feedLines(ab){
+  const m = memoriaStats(), venc = ab.filter(x=>x.dias<0).length, pv = ab.filter(x=>x.dias>=0&&x.dias<=20).length;
+  const fl = ab.reduce((s,x)=>s+x.hx.filter(h=>h.falta).length,0);
+  return [
+    ['registro', `Revisé la Mesa de Partes: 1 oficio nuevo de EPSSMU. Extraje tipo, número y fecha.`],
+    ['registro', `Encontré ${fl} pasos cerrados sin documento en los expedientes en trámite.`],
+    ['vigia', `Revisé ${ab.length} expedientes en trámite: ${venc} vencidos y ${pv} por vencer en 20 días.`],
+    ['vigia', `Preparé avisos para los responsables y escalé los vencidos a la Dirección.`],
+    ['memoria', `Comparé con ${m.n} expedientes cerrados: con pedido a la EPS se atrasan ${m.conT} de ${m.con}.`],
+    ['memoria', `Marqué los expedientes en trámite que se parecen a esos casos.`],
+    ['vigia', `Listo. Ordené todo por prioridad para Rosa. Ninguna acción sale sin su aprobación.`]];
+}
+function vMiDia(){
+  const {T, ab} = tareasDia();
+  ST.done = ST.done || {};
+  const pend = T.filter(t=>!ST.done[t.k]).length;
+  const sala = Object.entries(AG).map(([k,a])=>`<div class="agent" id="ag-${k}" style="--ac:${a.c}"><div class="av">${a.av}</div><div><b>${a.n}</b><div class="mut" style="font-size:12px">${a.r}</div><div class="st" id="st-${k}">${ST.rondaHecha?'✓ Ronda completa':'En espera'}</div></div></div>`).join('');
+  $('#app').innerHTML = `<div class="hola"><div><h2 style="margin:0">☀️ Buenos días, Rosa</h2><div class="mut">Analista de la DRE · ${f(ST.corte)} · ${ab.length} expedientes en trámite, pero hoy solo <b>${pend}</b> ${pend===1?'necesita':'necesitan'} algo de ti.</div></div>
+  <button class="btn pri" id="ronda">▶ Ver a los agentes trabajar</button></div>
+  ${oficinaHTML()}
+  <div class="sala">${sala}</div>
+  <div class="feed" id="feed" ${ST.rondaHecha?'':'style="display:none"'}>${ST.rondaHecha?feedLines(ab).map(([k,t])=>lineHTML(k,t)).join(''):''}</div>
+  <h3>Tus tareas de hoy</h3>
+  <div id="tareas">${T.map((t,i)=>tareaHTML(t,i)).join('')}</div>
+  <div class="note i" style="font-size:13px;margin-top:12px"><b>La IA propone, tú decides.</b> Los agentes ordenan, leen y avisan; ninguno aprueba, firma ni envía nada sin tu clic. Cada tarea muestra qué agente la propuso y en qué dato se basa.</div>
+  <div class="cols" style="margin-top:10px">
+   <a class="card lk" href="#sunass"><b>📋 Tablero completo</b><div class="mut">Todos los expedientes, alertas, ruta y el «¿Por qué?» de cada prioridad</div></a>
+   <a class="card lk" href="#equipo"><b>👥 Vista de la Dirección</b><div class="mut">Carga por analista y en qué etapa se atora el flujo</div></a></div>`;
+  $('#ronda').onclick = ronda; ajustarOficina(); if(ST.rondaHecha) moverTok('rosa','✅');
+  bindTareas();
+}
+function lineHTML(k,t){ const a=AG[k]; return `<div class="ln" style="--ac:${a.c}"><span>${a.av}</span><div><b>${a.n.replace('Agente ','')}</b> ${esc(t)}</div></div>`; }
+function tareaHTML(t,i){
+  const a = AG[t.ag], d = ST.done[t.k];
+  return `<div class="card tarea ${d?'hecha':''}" style="--ac:${a.c}" data-k="${t.k}">
+  <div class="tn">${d?'✓':i+1}</div>
+  <div><div class="tq"><span class="agtag" style="background:${a.c}">${a.av} ${a.n}</span>${t.real?'<span class="pill Real">caso real</span>':''}</div>
+  <div class="t" style="margin:4px 0">${t.tit}</div><div style="font-size:13.5px">${t.txt}</div>${t.extra?`<div class="al" style="border-left-color:var(--alta);margin-top:6px;font-size:13px">📣 <b>Señal ciudadana:</b> ${esc(t.extra)}</div>`:''}
+  ${d?(d==='x'?`<div class="okm" style="color:var(--mut)">Descartada por Rosa</div>`:`<div class="okm">✓ ${t.ok} · aprobado por Rosa a las ${d}</div>`):`<div class="acts"><button class="btn pri" data-ok="${t.k}">${t.btn}</button>${t.id?`<button class="btn" data-ver="${t.id}">Ver expediente</button>`:''}${t.link?`<a class="btn" href="${t.link[0]}">${t.link[1]}</a>`:''}<button class="btn" data-no="${t.k}">Descartar</button></div>`}</div></div>`;
+}
+function bindTareas(){
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{ ST.done[b.dataset.ok]=hora(); render(); });
+  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{ ST.done[b.dataset.no]='x'; render(); });
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{ ST.sel=b.dataset.ver; ST.tab='porque'; location.hash='#sunass'; });
+}
+function ronda(){
+  const {ab} = tareasDia(), L = feedLines(ab), feed = $('#feed');
+  feed.style.display=''; feed.innerHTML=''; $('#ronda').disabled = true; moverTok('door','📄'); $('#ofhint').textContent='Los agentes están trabajando…';
+  document.querySelectorAll('.tarea').forEach(c=>c.classList.add('oc'));
+  Object.keys(AG).forEach(k=>{ $('#st-'+k).textContent='En espera'; $('#ag-'+k).classList.remove('on'); });
+  let i=0;
+  const step = () => {
+    Object.keys(AG).forEach(k=>{ const e=$('#ag-'+k); if(e.classList.contains('on')){ e.classList.remove('on'); $('#st-'+k).textContent='✓ Listo'; } });
+    if(i>=L.length){ ofiFoco('rosa','¡Gracias, equipo! Reviso mis 6 tareas.'); $('#ofhint').textContent='Ronda completa: las tareas quedaron en el escritorio de Rosa.'; setTimeout(()=>ofiFoco(null),3500); Object.keys(AG).forEach(k=>$('#st-'+k).textContent='✓ Ronda completa'); ST.rondaHecha=true; $('#ronda').disabled=false; $('#ronda').textContent='↻ Repetir ronda';
+      document.querySelectorAll('.tarea').forEach((c,j)=>setTimeout(()=>c.classList.remove('oc'), j*250)); return; }
+    const MV = [['registro','📄'],null,['vigia','📋'],null,['memoria','🗂️'],null,['rosa','✅']];
+    const [k,t] = L[i]; const mv = MV[i]; i++;
+    ofiFoco(k, t); if(mv) moverTok(mv[0], mv[1]);
+    $('#ag-'+k).classList.add('on'); $('#st-'+k).textContent='Trabajando…';
+    feed.insertAdjacentHTML('beforeend', lineHTML(k,t)); feed.lastElementChild.classList.add('nw');
+    setTimeout(step, 1700);
+  };
+  step();
+}
+
+// ======================================================= router
+const VIEWS = {midia:vMiDia, sunass:vSunass, equipo:vEquipo, reales:vReales, lector:vLector, mapa:vMapa, eps:vEps, publica:vPublica, metodo:vMetodo};
+function render(){
+  const v = (location.hash||'#midia').slice(1);
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  $('#banner').innerHTML = v==='reales' ? '<div class="banner real">📂 <b>Casos reales</b> reconstruidos a partir de documentos públicos de la Sunass: EPS Tacna (cambio del PI), EMAPA Pasco (revisión periódica) y EPSSMU (uso excepcional del FI). Los plazos calculados son referenciales.</div>'
+    : `<div class="banner">⚠️ <b>Datos simulados</b> de la muestra del Desafío 3 (DS01–DS07), fecha de corte <b>${f(ST.corte)}</b>. Los plazos de los flujogramas son <b>referenciales</b>; ningún resultado es una decisión oficial y toda estimación requiere revisión humana.</div>`;
+  (VIEWS[v]||vMiDia)();
+}
+window.addEventListener('hashchange', ()=>{ render(); window.scrollTo(0,0); });
+const LOCS = [["EPS01","Juanjuí",-7.18,-76.73,8,2876000,24863,["Ampliación del sistema de alcantarillado en zonas periurbanas de Juanjuí","Renovación de colectores de alcantarillado en Juanjuí"],[]],["EPS02","Tingo María",-9.3,-76.0,6,6189000,31574,["Sectorización y macromedición del sistema de agua potable de Tingo María","Construcción de emisor y planta de tratamiento de aguas residuales de Tingo María"],["EPS02-P014"]],["EPS03","Arequipa",-16.4,-71.54,4,32305000,457664,["Mejoramiento de la planta de tratamiento de aguas residuales de Arequipa","Rehabilitación de cámara de bombeo de desagüe de Arequipa"],[]],["EPS03","Cayma",-16.37,-71.55,3,14312000,88994,["Construcción de emisor y planta de tratamiento de aguas residuales de Cayma","Mejoramiento de la planta de tratamiento de agua potable de Cayma"],[]],["EPS03","La Libertad",-16.36,-71.56,12,109676000,162593,["Mejoramiento de la planta de tratamiento de aguas residuales de La Libertad","Mejoramiento de la planta de tratamiento de aguas residuales de La Libertad"],[]],["EPS03","Paucarpata",-16.43,-71.5,3,50407000,129690,["Mejoramiento de la planta de tratamiento de aguas residuales de Paucarpata","Construcción de emisor y planta de tratamiento de aguas residuales de Paucarpata"],[]],["EPS04","Puno",-15.84,-70.02,15,21857790,107410,["Construcción de emisor y planta de tratamiento de aguas residuales de Puno","Rehabilitación de cámara de bombeo de desagüe de Puno"],["EPS04-P004"]],["EPS05","Iñapari",-10.95,-69.58,7,349000,1888,["Perforación y equipamiento de pozo tubular en Iñapari","Construcción de reservorio apoyado y línea de aducción en Iñapari"],[]],["EPS06","Belén",-3.77,-73.24,3,8805874,71421,["Mejoramiento de la planta de tratamiento de aguas residuales de Belén","Renovación de colectores de alcantarillado en Belén"],["EPS06-P007"]],["EPS06","Contamana",-7.33,-75.01,1,9567000,3375,["Reforzamiento de la línea de conducción ante huaicos en Contamana"],[]],["EPS06","Iquitos",-3.75,-73.25,7,73934000,613759,["Mejoramiento de la planta de tratamiento de aguas residuales de Iquitos","Implementación de sistema comercial y de lectura de medidores"],[]],["EPS06","Punchana",-3.72,-73.24,2,9651000,27324,["Instalación y renovación de medidores de agua potable en Punchana","Ampliación del sistema de alcantarillado en zonas periurbanas de Punchana"],[]],["EPS06","Requena",-5.06,-73.85,2,13733000,8118,["Instalación y renovación de medidores de agua potable en Requena","Perforación y equipamiento de pozo tubular en Requena"],[]],["EPS06","San Juan",-3.79,-73.28,6,15372000,119595,["Ampliación del sistema de alcantarillado en zonas periurbanas de San Juan","Ampliación del sistema de alcantarillado en zonas periurbanas de San Juan"],[]],["EPS06","Yurimaguas",-5.9,-76.11,1,4540000,85635,["Construcción de emisor y planta de tratamiento de aguas residuales de Yurimaguas"],[]],["EPS07","Acobamba",-12.84,-74.57,3,1579000,1984,["Protección de la captación y defensa ribereña en Acobamba","Renovación de colectores de alcantarillado en Acobamba"],[]],["EPS07","Huancavelica",-12.79,-74.97,6,9200000,75424,["Mejoramiento del sistema de agua potable de Huancavelica","Rehabilitación de cámara de bombeo de desagüe de Huancavelica"],[]],["EPS07","Lircay",-12.98,-74.72,2,7358000,22942,["Construcción de emisor y planta de tratamiento de aguas residuales de Lircay","Rehabilitación de cámara de bombeo de desagüe de Lircay"],[]],["EPS07","Pampas",-12.4,-74.87,3,2210000,2315,["Ampliación del sistema de alcantarillado en zonas periurbanas de Pampas","Perforación y equipamiento de pozo tubular en Pampas"],[]],["EPS08","Casma",-9.47,-78.31,8,2305000,13705,["Rehabilitación de cámara de bombeo de desagüe de Casma","Ampliación del sistema de alcantarillado en zonas periurbanas de Casma"],["EPS08-P014"]],["EPS09","Chiclayo",-6.77,-79.84,20,92508922,479189,["Instalación y renovación de medidores de agua potable en Chiclayo","Ampliación del sistema de alcantarillado en zonas periurbanas de Chiclayo"],["EPS09-P019"]],["EPS09","San Carlos",-6.75,-79.84,11,51859000,173470,["Construcción de emisor y planta de tratamiento de aguas residuales de San Carlos","Construcción de emisor y planta de tratamiento de aguas residuales de San Carlos"],[]],["EPS10","Tumbes",-3.57,-80.45,9,20044000,103145,["Mejoramiento de la planta de tratamiento de aguas residuales de Tumbes","Sectorización y macromedición del sistema de agua potable de Tumbes"],[]],["EPS10","Zarumilla",-3.5,-80.27,4,2188000,20685,["Construcción de emisor y planta de tratamiento de aguas residuales de Zarumilla","Renovación de colectores de alcantarillado en Zarumilla"],["EPS10-P026"]],["EPS11","Bagua Grande",-5.76,-78.44,7,11786000,51187,["Renovación de colectores de alcantarillado en Bagua Grande","Ampliación del sistema de alcantarillado en zonas periurbanas de Bagua Grande"],[]],["EPS11","Chachapoyas",-6.23,-77.87,6,13985000,78318,["Protección de la captación y defensa ribereña en Chachapoyas","Renovación de colectores de alcantarillado en Chachapoyas"],[]],["EPS12","Abancay",-13.64,-72.88,10,24816000,117501,["Instalación y renovación de medidores de agua potable en Abancay","Construcción de emisor y planta de tratamiento de aguas residuales de Abancay"],[]],["EPS12","Andahuaylas",-13.66,-73.39,4,16748000,39395,["Construcción de reservorio apoyado y línea de aducción en Andahuaylas","Ampliación del sistema de alcantarillado en zonas periurbanas de Andahuaylas"],[]],["EPS12","Chincheros",-13.52,-73.72,1,1183000,1209,["Instalación de grupos electrógenos de respaldo en Chincheros"],[]],["EPS13","Bambamarca",-6.68,-78.52,6,7179000,36003,["Construcción de emisor y planta de tratamiento de aguas residuales de Bambamarca","Mejoramiento de la planta de tratamiento de aguas residuales de Bambamarca"],["EPS13-P010"]],["EPS14","Coracora",-15.03,-73.78,2,387000,3092,["Sectorización y macromedición del sistema de agua potable de Coracora","Ampliación del sistema de alcantarillado en zonas periurbanas de Coracora"],[]],["EPS14","San Miguel",-13.01,-73.98,5,1438812,11085,["Mejoramiento de la planta de tratamiento de aguas residuales de San Miguel","Sectorización y macromedición del sistema de agua potable de San Miguel"],["EPS14-P014"]],["EPS15","Piura",-5.19,-80.63,13,73388761,328063,["Mejoramiento de la planta de tratamiento de aguas residuales de Piura","Rehabilitación de cámara de bombeo de desagüe de Piura"],["EPS15-P032"]],["EPS15","Sullana",-4.9,-80.69,10,38783000,155254,["Construcción de emisor y planta de tratamiento de aguas residuales de Sullana","Ampliación del sistema de alcantarillado en zonas periurbanas de Sullana"],[]],["EPS16","Tacna",-18.01,-70.25,12,18305000,115108,["Mejoramiento de la planta de tratamiento de aguas residuales de Tacna","Sectorización y macromedición del sistema de agua potable de Tacna"],[]],["EPS17","Oxapampa",-10.58,-75.4,4,3033000,5754,["Reforzamiento de la línea de conducción ante huaicos en Oxapampa","Renovación de colectores de alcantarillado en Oxapampa"],[]],["EPS17","Yanahuanca",-10.49,-76.51,2,888000,2403,["Perforación y equipamiento de pozo tubular en Yanahuanca","Rehabilitación de cámara de bombeo de desagüe de Yanahuanca"],[]],["EPS18","Ilo",-17.64,-71.34,10,12293000,64199,["Mejoramiento de la planta de tratamiento de aguas residuales de Ilo","Protección de la captación y defensa ribereña en Ilo"],[]],["EPS18","Moquegua",-17.19,-70.94,5,17840000,57033,["Construcción de emisor y planta de tratamiento de aguas residuales de Moquegua","Ampliación de redes de agua potable en zonas periurbanas de Moquegua"],[]],["EPS19","Cusco",-13.53,-71.97,10,114935000,618628,["Adquisición de equipos para detección de fugas y control de pérdidas","Construcción de emisor y planta de tratamiento de aguas residuales de Cusco"],[]],["EPS19","Pichari",-12.52,-73.83,2,26560000,3933,["Ampliación de redes de agua potable en zonas periurbanas de Pichari","Ampliación de redes de agua potable en zonas periurbanas de Pichari"],[]],["EPS19","Quillabamba",-12.86,-72.69,1,15545000,7998,["Renovación de redes de agua potable del sector 7 de Quillabamba"],[]],["EPS19","San Jerónimo",-13.55,-71.89,2,25657000,45384,["Construcción de emisor y planta de tratamiento de aguas residuales de San Jerónimo","Sectorización y macromedición del sistema de agua potable de San Jerónimo"],[]],["EPS19","San Sebastián",-13.53,-71.93,2,26505000,26112,["Renovación de redes de agua potable del sector 6 de San Sebastián","Mejoramiento de la planta de tratamiento de agua potable de San Sebastián"],[]],["EPS19","Santiago",-13.53,-71.98,2,9884000,7325,["Rehabilitación de cámara de bombeo de desagüe de Santiago","Renovación de colectores de alcantarillado en Santiago"],[]],["EPS19","Sicuani",-14.27,-71.23,5,35765000,19352,["Protección de la captación y defensa ribereña en Sicuani","Perforación y equipamiento de pozo tubular en Sicuani"],[]],["EPS19","Wanchaq",-13.52,-71.96,4,65857000,75270,["Construcción de emisor y planta de tratamiento de aguas residuales de Wanchaq","Ampliación de redes de agua potable en zonas periurbanas de Wanchaq"],[]],["EPS20","Pucallpa",-8.38,-74.55,12,20210000,89769,["Perforación y equipamiento de pozo tubular en Pucallpa","Construcción de reservorio apoyado y línea de aducción en Pucallpa"],[]]];
+function feriados(){ const out=[], fx=['01-01','05-01','06-07','06-29','07-23','07-28','07-29','08-06','08-30','10-08','11-01','12-08','12-09','12-25'], ss=['2022-04-14','2022-04-15','2023-04-06','2023-04-07','2024-03-28','2024-03-29','2025-04-17','2025-04-18','2026-04-02','2026-04-03','2027-03-25','2027-03-26'];
+ for(let y=2021;y<=2027;y++) fx.forEach(m=>out.push(y+'-'+m)); return out.concat(ss); }
+function adaptar(){
+ const RQ = /^(informe|resolucion|oficio|memo|cierre|evaluacion_comentarios)/;
+ D.hitos.forEach(h=>{ h.req = D.hitos_ep.includes(h.hito) || RQ.test(h.hito); });
+ D.exps.forEach(e=>{ if(e.estado!=='en_tramite' && !e.fecha_conclusion){ e.fecha_conclusion = D.hitos.filter(h=>h.id_expediente===e.id_expediente && h.fecha_fin).map(h=>h.fecha_fin).sort().pop(); } });
+ const nom = {}; D.exps.forEach(e=>nom[e.cod_eps]=e.nombre_eps);
+ D.locs = LOCS.map(r=>({cod_eps:r[0], eps:nom[r[0]]||r[0], localidad:r[1], lat:r[2], lon:r[3], n:r[4], monto:r[5], pob:r[6], proyectos:r[7].map(n=>({nombre:n})), cpi:r[8]}));
+ D.feriados = feriados();
+ D.exps.forEach((e,i)=>{
+   const loc = e.impacto && e.impacto.proyecto ? e.impacto.proyecto.localidad : null;
+   e.dep = (loc && XT.ldep[e.cod_eps+'|'+loc]) || XT.sede[e.cod_eps] || null;
+   e.gen = e.dep ? genScore(e.dep) : null;
+   let h=2; for(const ch of e.id_expediente) h=(h*31+ch.charCodeAt(0))%9973; e.analista = ANALISTAS[h%ANALISTAS.length];
+ });
+}
+fetch('data.bin').then(r=>r.arrayBuffer()).then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
+ .then(t=>{ D=JSON.parse(t); adaptar(); FER=new Set(D.feriados); render(); })
+ .catch(e=>{ document.getElementById('app').textContent='No se pudieron cargar los datos: '+e; });
+</script>
+<script src="ruta_del_sol_extension.js"></script>
+<script>
+// Menú: 7 vistas principales + "Más" con las de consulta
+(function(){
+  const n=document.getElementById('nav'); if(!n) return;
+  n.querySelectorAll('.vs,.gl').forEach(e=>e.remove());
+  const r=n.querySelector('[data-v="riesgo"]'); if(r) r.innerHTML='🌧️ Comunidades en riesgo';
+  ['midia','sunass','equipo','mapa','riesgo','reportes','barrio'].forEach(v=>{ const a=n.querySelector('[data-v="'+v+'"]'); if(a) n.appendChild(a); });
+  n.insertAdjacentHTML('beforeend','<a href="#" id="masBtn" class="mas">⋯ Más</a>');
+  n.insertAdjacentHTML('afterend','<nav id="masBox" class="masbox"></nav>');
+  const box=document.getElementById('masBox');
+  ['reales','lector','eps','publica','metodo'].forEach(v=>{ const a=n.querySelector('[data-v="'+v+'"]'); if(a) box.appendChild(a); });
+  const sync=()=>{ const v=(location.hash||'#midia').slice(1); const enMas=!!box.querySelector('[data-v="'+v+'"]');
+    if(enMas) box.classList.add('open'); document.getElementById('masBtn').classList.toggle('on', enMas);
+    box.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); };
+  document.getElementById('masBtn').onclick=ev=>{ ev.preventDefault(); box.classList.toggle('open'); };
+  window.addEventListener('hashchange',sync); sync();
+})();
+</script>
+<style>.masbox{display:none;gap:6px;padding:0 12px 10px;max-width:1100px;margin:auto;overflow-x:auto}.masbox.open{display:flex}
+.masbox a{flex:none;text-decoration:none;color:var(--ink);padding:6px 11px;border-radius:20px;border:1px dashed var(--line);font-size:13px;background:#FAFAF7}
+.masbox a.on{background:var(--ink);color:#fff}nav a.mas.on{background:#F0F1F3;color:var(--ink);border-color:var(--ink)}</style>
+<script src="ruta_del_sol_pruebas.js"></script>
+</body>
+</html>
