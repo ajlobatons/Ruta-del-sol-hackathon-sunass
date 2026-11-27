@@ -1,0 +1,17 @@
+RUTA DEL SOL - Sistema digital SRT Sunass (Hackathon Lideresas por el Agua, Desafío 3)
+
+1_pagina_publicada/  Lo que corre en la web (Vercel / GitHub chacondazaarisbeth-hub/ruta-del-sol).
+                     Abrir index.html en un navegador. Usuarios: srt.especialista / eps07 ... clave: demo2026
+2_codigo_fuente/     Código editable:
+                       app.html  -> estructura y estilos (HTML/CSS)
+                       app.js    -> lógica completa (JavaScript): login, mesa de partes, autollenado IA,
+                                    días hábiles, prioridad (INEI/ENDES/FEN), simulador tarifario, Sunassito
+                       prep.py   -> convierte los CSV del reto en seed.json
+                       build.py / build_full.py -> arman la versión final (index.html + app.js)
+                       mkpdf.py  -> genera el expediente de prueba
+                       pobreza.json, dep.json -> datos INEI 2018, ENDES 2025, Censo 2025
+3_datos_del_reto/    CSV entregados por Sunass (ds01-ds09)
+4_expediente_de_prueba/ 6 PDF para probar la carga en la mesa de partes (EPS07)
+5_video/             Video del flujo y script de grabación
+
+Reconstruir: python3 prep.py && python3 build.py && python3 build_full.py
